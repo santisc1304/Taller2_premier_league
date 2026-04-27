@@ -1,0 +1,20 @@
+      }
+
+      function cStop() {
+        cActive = false; if (cRaf) cancelAnimationFrame(cRaf);
+      }
+
+      const _clPrev = showScreen;
+      showScreen = function (name) {
+        _clPrev(name);
+        if (name === 'clusters') cStart(); else cStop();
+      };
+      window.addEventListener('resize', () => { if (cActive) cResize(); });
+    })();
+
+  </script>
+
+
+</body>
+
+</html>

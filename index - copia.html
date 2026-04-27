@@ -1,0 +1,5162 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PL PREDICTOR 95 | ML CHAMPIONSHIP EDITION</title>
+  <meta name="description"
+    content="Dashboard predictivo Premier League con Machine Learning — xG Engine, Match Predictor y K-Means Clusters. Sega Genesis 16-bit edition.">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===================================================================
+   GLOBAL — SEGA GENESIS 16-BIT PALETTE
+=================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --p: #1a0040;
+      --p2: #2e0060;
+      --gold: #e8b800;
+      --red: #cc0022;
+      --cy: #00aacc;
+      --gr: #00aa44;
+      --lm: #44ee00;
+      --gd: #006622;
+      --gd2: #004d18;
+      --wh: #e8e8e0;
+      --dg: #202030;
+      --dk: #080818;
+      --bl: #0033aa;
+      --shadow: 4px 4px 0 #000;
+      --shadow-lg: 6px 6px 0 #000;
+      /* Sprite frame slot = frame + gap */
+      --fw: 32px;
+      --fh: 48px;
+      --fg: 4px;
+      --slot-x: calc(var(--fw) + var(--fg));
+      /* 36px per column slot */
+      --slot-y: calc(var(--fh) + var(--fg));
+      /* 52px per row slot    */
+    }
+
+    /* Guante pixel art 16-bit — Aplicado globalmente para persistencia */
+    html, body, *, button, select, a, .menu-btn {
+      cursor: url('./assets/cursor_guante_32.png') 16 16, auto !important;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--dk);
+      font-family: 'Press Start 2P', monospace;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--dk)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--cy);
+      border: 2px solid rgba(0, 170, 204, 0.5);
+      box-shadow: 0 0 6px var(--cy);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, .1) 3px, rgba(0, 0, 0, .1) 4px)
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0
+      }
+    }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .screen.active {
+      display: flex
+    }
+
+    .section-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden
+    }
+
+    .section-screen.active {
+      display: flex
+    }
+
+    /* ===================================================================
+   SISTEMA DE IMÁGENES INDEPENDIENTES POR POSE/ANIMACIÓN
+   (Sin sprite sheet — cada estado usa su propio archivo PNG)
+   ───────────────────────────────────────────────────────────────
+   BASE: .sprite-jugador — contenedor de tamaño fijo (64×64px)
+   Cada clase modificadora cambia background-image + reglas propias
+=================================================================== */
+
+    /* ── BASE ── */
+    .sprite-jugador {
+      display: inline-block;
+      position: relative;
+      width: 64px;
+      height: 64px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      overflow: hidden;
+    }
+
+    /* Sombra isométrica */
+    .sprite-jugador::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 6px;
+      background: rgba(0, 0, 0, .55);
+      border-radius: 50%;
+      filter: blur(2px);
+    }
+
+    /* ── POSE FRENTE — stático, mirando al usuario ── */
+    .pose-frente {
+      background-image: url('./assets/jugador_frente.png');
+      background-size: contain;
+    }
+
+    /* ── POSE JARRAS — estático, brazos en jarra ── */
+    .pose-jarras {
+      background-image: url('./assets/jugador_jarras.png');
+      background-size: contain;
+    }
+
+    /* ── POSE PATEAR — estático + sacudida de impacto visual ── */
+    @keyframes kick-impact {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      20% {
+        transform: translateY(-4px) rotate(-3deg);
+      }
+
+      40% {
+        transform: translateY(-2px) rotate(2deg);
+      }
+
+      60% {
+        transform: translateY(-3px) rotate(-2deg);
+      }
+
+      80% {
+        transform: translateY(-1px) rotate(1deg);
+      }
+
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+    }
+
+    .anim-patear {
+      background-image: url('./assets/anim_patear.png');
+      background-size: contain;
+      animation: kick-impact 0.28s steps(4, end) forwards;
+    }
+
+    /* ── ANIM CORRER — Escala automática con el contenedor ──
+   background-size: 300% auto → imagen = 3 × ancho-contenedor
+   background-position-x: 0% → frame1 | 50% → frame2 | 100% → frame3
+   steps(3, end) de 0% a 150% → muestra 0%, 50%, 100% (3 frames exactos)
+   Ventaja: funciona para CUALQUIER tamaño del contenedor sin recalcular */
+    @keyframes run-espalda {
+      from {
+        background-position: 0% center;
+      }
+
+      to {
+        background-position: 150% center;
+      }
+    }
+
+    .anim-correr {
+      background-image: url('./assets/anim_correr_espalda.png');
+      background-size: 300% auto;
+      background-repeat: no-repeat;
+      animation: run-espalda 0.45s steps(3, end) infinite;
+      overflow: hidden;
+    }
+
+    /* ── ANIM CELEBRAR — Escala automática con el contenedor ──
+   Misma lógica que correr: 300% auto + 0%→150% with steps(3, end) */
+    @keyframes run-celebrar {
+      from {
+        background-position: 0% center;
+      }
+
+      to {
+        background-position: 150% center;
+      }
+    }
+
+    .anim-celebrar {
+      background-image: url('./assets/anim_celebrar.png');
+      background-size: 300% auto;
+      background-repeat: no-repeat;
+      animation: run-celebrar 0.45s steps(3, end) infinite;
+      overflow: hidden;
+    }
+
+    /* ===================================================================
+   PRESENTADOR TV — presentador_estatico.png (imagen fija en silla)
+=================================================================== */
+    .presentador {
+      display: inline-block;
+      position: relative;
+      width: 80px;
+      height: 100px;
+      background-image: url('./assets/presentador_estatico.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* ── SPEECH BUBBLE PRESENTADOR ── */
+    .presentador-speech-bubble {
+      position: relative;
+      background: rgba(10, 10, 40, 0.95);
+      color: var(--wh);
+      border: 4px solid var(--gd);
+      padding: 12px;
+      border-radius: 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(7px, 1vw, 7px);
+      line-height: 1.6;
+      width: clamp(180px, 35vw, 320px);
+      z-index: 10;
+      box-shadow: 4px 4px 0 #000;
+      text-align: center;
+      margin-bottom: 4px;
+      transform: translateX(10%);
+    }
+
+    .presentador-speech-bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 30%;
+      border-width: 10px;
+      border-style: solid;
+      border-color: var(--gd) transparent transparent transparent;
+    }
+
+    .presentador-speech-bubble::before {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 30%;
+      margin-left: 4px;
+      margin-top: -4px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: rgba(10, 10, 40, 0.95) transparent transparent transparent;
+      z-index: 11;
+    }
+
+    /* ===================================================================
+   BALL TRANSITION
+=================================================================== */
+    #ball-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .transition-ball {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      box-shadow: 4px 4px 0 #000;
+      transform: scale(0);
+      image-rendering: pixelated;
+      background-image: url('./assets/Balon16.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    #match-flash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9995;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    #match-flash .match-word {
+      font-size: clamp(40px, 10vw, 80px);
+      color: var(--gold);
+      text-shadow: 5px 5px 0 var(--red), 10px 10px 0 #000;
+    }
+
+    /* ===================================================================
+   SECTION COMMON
+=================================================================== */
+    .section-header {
+      background: rgba(8, 8, 24, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--cy);
+      box-shadow: 0 4px 10px rgba(0, 170, 204, 0.4);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .section-header h1 {
+      font-size: clamp(6px, 1.4vw, 10px);
+      color: var(--wh);
+      text-shadow: 0 0 10px var(--cy);
+    }
+
+    .back-btn {
+      background: rgba(8, 8, 24, 0.9);
+      color: var(--wh);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      padding: 8px 14px;
+      border: 2px solid var(--cy);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(0, 170, 204, 0.4), inset 0 0 8px rgba(0, 170, 204, 0.2);
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--cy);
+      color: var(--dk);
+      box-shadow: 0 0 15px var(--cy);
+      transform: scale(1.05);
+    }
+
+    .section-content {
+      flex: 1;
+      padding: 24px 28px;
+      width: 100%;
+      max-width: 1300px;
+      margin: 0 auto
+    }
+
+    .pixel-card {
+      background: var(--dg);
+      border: 3px solid var(--wh);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 22px
+    }
+
+    .pixel-card h2 {
+      font-size: clamp(7px, 1.3vw, 10px);
+      color: var(--gold);
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 8px
+    }
+
+    .pixel-card p,
+    .pixel-card li {
+      font-size: clamp(5px, .9vw, 7px);
+      color: var(--wh);
+      line-height: 2.3;
+      margin-bottom: 9px
+    }
+
+    .pixel-card ul {
+      padding-left: 18px
+    }
+
+    .pixel-card li {
+      list-style: '▶ '
+    }
+
+    .pixel-card strong {
+      color: var(--gold)
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 14px;
+      margin-top: 18px;
+      flex-wrap: wrap
+    }
+
+    .stat-box {
+      flex: 1;
+      min-width: 120px;
+      background: var(--dk);
+      border: 3px solid var(--cy);
+      box-shadow: 3px 3px 0 #000;
+      padding: 13px 10px;
+      text-align: center
+    }
+
+    .stat-box .stat-val {
+      font-size: clamp(12px, 2.4vw, 20px);
+      color: var(--lm);
+      text-shadow: 0 0 8px var(--lm), 2px 2px 0 #000;
+      display: block;
+      margin-bottom: 7px
+    }
+
+    .stat-box .stat-label {
+      font-size: 5px;
+      color: var(--cy);
+      line-height: 1.8
+    }
+
+    .pixel-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px
+    }
+
+    .pixel-table th {
+      background: rgba(0, 170, 204, 0.15);
+      color: var(--cy);
+      font-size: 5px;
+      padding: 8px 5px;
+      border: 2px solid var(--cy);
+      text-align: center;
+      text-shadow: 0 0 6px var(--cy);
+    }
+
+    .pixel-table td {
+      background: rgba(8, 8, 24, 0.8);
+      color: var(--wh);
+      font-size: 5px;
+      padding: 6px 5px;
+      border: 1px solid rgba(0, 170, 204, 0.2);
+      text-align: center
+    }
+
+    .pixel-table tr:nth-child(even) td {
+      background: rgba(0, 170, 204, 0.05)
+    }
+
+    .pixel-table .champion td {
+      background: rgba(232, 184, 0, 0.1);
+      color: var(--gold);
+      border-color: rgba(232, 184, 0, 0.4);
+    }
+
+    .confetti-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ===================================================================
+   1. START SCREEN — Estadio16.jpg full screen
+=================================================================== */
+    #screen-start {
+      background-image: url('./assets/Estadio16.jpg');
+      background-size: cover;
+      background-position: center;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      /* inherits position:fixed from .screen → covers full viewport */
+    }
+
+    #screen-start::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 15, .5) 0%, rgba(10, 0, 40, .75) 60%, rgba(0, 0, 5, .88) 100%);
+      z-index: 0;
+    }
+
+    #screen-start>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .start-logo {
+      text-align: center
+    }
+
+    .start-logo .title-main {
+      font-size: clamp(14px, 4vw, 32px);
+      font-style: italic;
+      display: block;
+      margin-bottom: 10px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      /* Chrome 16-bit style — multiple blue/white shadows */
+      text-shadow:
+        2px 2px 0 rgba(0, 40, 180, 1),
+        4px 4px 0 rgba(0, 20, 100, .9),
+        6px 6px 0 rgba(255, 255, 255, .12),
+        0 0 20px rgba(0, 100, 255, .4),
+        -1px -1px 0 #000,
+        0 0 0 2px rgba(255, 255, 255, .15);
+    }
+
+    .start-logo .title-sub {
+      font-size: clamp(6px, 1.4vw, 10px);
+      color: var(--cy);
+      display: block;
+    }
+
+    .start-logo .title-year {
+      font-size: clamp(5px, 1vw, 7px);
+      color: rgba(255, 255, 255, .35);
+      display: block;
+      margin-top: 6px;
+      letter-spacing: 4px;
+    }
+
+    .press-start-text {
+      font-size: clamp(8px, 1.8vw, 13px);
+      color: var(--wh);
+      animation: blink .9s steps(1) infinite;
+      text-align: center;
+    }
+
+    .start-copyright {
+      font-size: 6px;
+      color: rgba(255, 255, 255, .28);
+      text-align: center;
+      line-height: 2.2
+    }
+
+    /* ===================================================================
+   2. MENU SCREEN — Cancha16.jpg full screen
+=================================================================== */
+    #screen-menu {
+      flex-direction: row;
+      position: fixed;
+      inset: 0;
+      min-height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .menu-pitch-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('./assets/Cancha16.jpg');
+      background-size: cover;
+      background-position: top center;
+      image-rendering: pixelated;
+      z-index: 0;
+    }
+
+    .menu-pitch-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(0, 20, 10, 0.4) 0%, rgba(5, 5, 20, 0.95) 100%);
+    }
+
+    /* Left panel — Map grid */
+    .menu-left {
+      position: relative;
+      z-index: 10;
+      width: 55%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 30px 0 80px 36px;
+    }
+
+    .menu-title {
+      font-size: clamp(8px, 2vw, 15px);
+      color: var(--gold);
+      font-style: italic;
+      text-shadow: 0 0 8px var(--gold), 3px 3px 0 #000, -1px -1px 0 rgba(0, 60, 200, .6);
+      margin-bottom: 26px;
+      display: block;
+      text-align: center;
+    }
+
+    /* Neon Glass Staircase Buttons */
+    .menu-btn {
+      display: block;
+      background: rgba(8, 8, 24, 0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--wh);
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(7px, 1.2vw, 10px);
+      padding: 16px 34px 16px 16px;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+      border-left: 4px solid var(--cy);
+      border-top: 2px solid rgba(0, 170, 204, 0.5);
+      text-align: left;
+      line-height: 1.6;
+      position: relative;
+      margin-bottom: 3px;
+      transition: background .15s, color .15s, transform .2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      width: clamp(240px, 45vw, 420px);
+    }
+
+    /* Staircase offsets */
+    .menu-btn:nth-child(2) {
+      margin-left: 0px
+    }
+
+    .menu-btn:nth-child(3) {
+      margin-left: 18px
+    }
+
+    .menu-btn:nth-child(4) {
+      margin-left: 36px
+    }
+
+    .menu-btn:nth-child(5) {
+      margin-left: 54px
+    }
+
+    .menu-btn:nth-child(6) {
+      margin-left: 72px
+    }
+
+    .menu-btn:nth-child(7) {
+      margin-left: 90px
+    }
+
+    .menu-btn:nth-child(8) {
+      margin-left: 108px
+    }
+
+    .menu-btn:nth-child(9) {
+      margin-left: 126px
+    }
+
+    .menu-btn:hover,
+    .menu-btn.selected {
+      background: var(--gold);
+      color: var(--dk);
+      border-left: 4px solid var(--wh);
+      transform: translateX(10px) scale(1.02);
+    }
+
+    .menu-btn::before {
+      content: '▶';
+      position: absolute;
+      left: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      opacity: 0;
+      font-size: 8px;
+    }
+
+    .menu-btn:hover::before,
+    .menu-btn.selected::before {
+      opacity: 1;
+      color: var(--dk)
+    }
+
+    /* Right panel — TV retro */
+    .menu-right {
+      position: relative;
+      z-index: 10;
+      width: 48%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 5%;
+      pointer-events: none;
+    }
+
+    /* TV retro wrapper */
+    .tv-retro-wrap {
+      position: relative;
+      width: clamp(240px, 38vw, 500px);
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    .tv-retro-wrap img.tv-body {
+      width: 100%;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    /* Area de pantalla dentro del TV — Ajustado según medidas del usuario */
+    .tv-screen-area {
+      position: absolute;
+      top: 37.6%;
+      left: 20%;
+      width: 42%;
+      height: 34%;
+      background: #04040a;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      /* Scanlines over screen */
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 2px,
+        rgba(0,0,0,0.22) 2px, rgba(0,0,0,0.22) 4px
+      );
+    }
+
+    /* Balones orbitando en hover del menú — keyframes */
+    /* Balones orbitando en hover — Movimiento Horizontal 3D-like */
+    @keyframes orbit-horizontal-l {
+      0%   { transform: translateX(0) scale(1) rotate(0deg); }
+      25%  { transform: translateX(-30px) scale(1.1) rotate(90deg); }
+      50%  { transform: translateX(0) scale(1) rotate(180deg); }
+      75%  { transform: translateX(30px) scale(0.9) rotate(270deg); }
+      100% { transform: translateX(0) scale(1) rotate(360deg); }
+    }
+    @keyframes orbit-horizontal-r {
+      0%   { transform: translateX(0) scale(1) rotate(0deg); }
+      25%  { transform: translateX(30px) scale(1.1) rotate(-90deg); }
+      50%  { transform: translateX(0) scale(1) rotate(-180deg); }
+      75%  { transform: translateX(-30px) scale(0.9) rotate(-270deg); }
+      100% { transform: translateX(0) scale(1) rotate(-360deg); }
+    }
+
+    .orbit-ball {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background-image: url('./assets/Balon16.png');
+      background-size: cover;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .orbit-ball.ball-l { animation: orbit-horizontal-l 1.5s ease-in-out infinite; }
+    .orbit-ball.ball-r { animation: orbit-horizontal-r 1.5s ease-in-out infinite; }
+    .orbit-ball.visible { opacity: 1; }
+
+    .pl-logo-retro {
+      text-align: center;
+      margin-bottom: 18px;
+      pointer-events: none;
+    }
+
+    .pl-logo-retro-lion {
+      font-size: 44px;
+      display: block
+    }
+
+    .pl-logo-retro-text {
+      font-size: clamp(7px, 1.4vw, 11px);
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #000, -2px -2px 0 var(--p);
+      display: block;
+      margin-top: 6px
+    }
+
+    .pl-logo-retro-sub {
+      font-size: 6px;
+      color: #aaa;
+      display: block;
+      margin-top: 4px
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+   MENÚ — PLAYER STAGE (pantalla completa, pointer-events:none)
+   ───────────────────────────────────────────────────────────────
+   Dimensiones sprite correr (3 frames):  avg 275×377 px
+   Dimensiones sprite frente:             218×332 px
+   Dimensiones sprite patear:             243×375 px
+   Target display height: 130px  → scale ≈ 0.345
+   Container unificado: 95px wide × 130px tall con background-size:contain
+   Para correr (filmstrip 3 frames): background-size: 300% auto, steps(3)
+   Escala en pantalla: starts at scale(1.4) y llega a scale(0.65)
+══════════════════════════════════════════════════════════════ */
+
+    /* Stage ocupa todo #screen-menu (position:fixed;inset:0) */
+    #menu-player-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      /* Las clicks pasan a los botones debajo */
+    }
+
+    /* Contenedor del jugador: anclado con JS en bottom-center */
+    #menu-player {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── Sprites del menú: contenedor unificado 120×165px (más grande) ── */
+    #menu-player .sprite-jugador {
+      width: 120px;
+      height: 165px;
+      background-position: center bottom;
+    }
+
+    #menu-player .sprite-jugador.anim-correr {
+      width: 120px;
+      height: 165px;
+    }
+
+    /* Wrapper correr: visible por defecto */
+    .mps-correr {
+      display: flex;
+    }
+
+    /* Wrapper frente: oculto por defecto */
+    .mps-frente {
+      display: none;
+    }
+
+    /* Estado IS-RUNNING: solo se ve el sprite corriendo, animación one-shot */
+    @keyframes player-run-to-center {
+      0% {
+        bottom: 20px;
+        transform: translateX(-50%) scale(1.4);
+      }
+
+      100% {
+        bottom: 44vh;
+        transform: translateX(-50%) scale(0.65);
+      }
+    }
+
+    #menu-player.is-running {
+      animation: player-run-to-center 2s cubic-bezier(0.3, 0, 0.7, 1) 1 forwards;
+    }
+
+    #menu-player.is-running .mps-correr {
+      display: flex;
+    }
+
+    #menu-player.is-running .mps-frente {
+      display: none;
+    }
+
+    /* Estado IS-STOPPED: jugador en centro con pose frente + balón */
+    #menu-player.is-stopped {
+      bottom: 44vh;
+      transform: translateX(-50%) scale(0.65);
+    }
+
+    #menu-player.is-stopped .mps-correr {
+      display: none;
+    }
+
+    #menu-player.is-stopped .mps-frente {
+      display: flex;
+    }
+
+    /* Estado IS-KICKING: cambia a pose patear */
+    #menu-player.is-kicking {
+      bottom: 44vh;
+      transform: translateX(-50%) scale(0.65);
+    }
+
+    #menu-player.is-kicking .mps-correr {
+      display: none;
+    }
+
+    #menu-player.is-kicking .mps-frente {
+      display: flex;
+    }
+
+    #menu-player.is-kicking .mps-frente .sprite-jugador {
+      background-image: url('./assets/anim_patear.png') !important;
+      background-size: contain !important;
+      animation: kick-impact 0.35s steps(4, end) forwards !important;
+    }
+
+    /* Balón: centrado en los pies del jugador
+   - invisible al inicio
+   - .ready → visible cuando llega al centro
+   - .is-kicking → escala hasta cubrir pantalla */
+    .menu-ball-img {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+      margin-top: -6px;
+      /* a los pies del jugador */
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: block;
+    }
+
+    .menu-ball-img.ready {
+      opacity: 1;
+    }
+
+    @keyframes ball-to-screen {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(80);
+        opacity: 1;
+      }
+    }
+
+    .menu-ball-img.kick-mode {
+      animation: ball-to-screen 0.45s ease-in forwards;
+    }
+
+    /* ===================================================================
+   EDA — NOTEPAD
+=================================================================== */
+    /* EDA — Cyber Tactical Pitch */
+    #screen-eda .section-content {
+      background: transparent;
+      position: relative;
+    }
+
+    .notepad-title {
+      font-size: clamp(9px, 1.8vw, 14px);
+      color: var(--cy);
+      text-shadow: 0 0 8px var(--cy);
+      margin-bottom: 18px;
+      margin-left: 68px;
+    }
+
+    .notepad-line {
+      border-bottom: 1px solid rgba(0, 170, 204, 0.3);
+      min-height: 30px;
+      padding: 5px 10px 5px 68px;
+      font-size: clamp(5px, .9vw, 7px);
+      color: var(--wh);
+      line-height: 2;
+    }
+
+    .notepad-header {
+      font-size: clamp(7px, 1.2vw, 9px);
+      color: var(--cy);
+      padding: 10px 10px 5px 68px;
+      margin-top: 14px;
+      display: block;
+    }
+
+    .notepad-stamp {
+      background: rgba(0, 170, 204, 0.2);
+      color: var(--cy);
+      font-size: 7px;
+      padding: 7px 12px;
+      display: inline-block;
+      border: 3px solid var(--cy);
+      transform: rotate(-3deg);
+      box-shadow: 0 0 10px rgba(0, 170, 204, 0.3);
+      margin: 10px 0 10px 68px;
+    }
+
+    .eda-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin: 18px 0 18px 30px;
+    }
+
+    .eda-chart-card {
+      background: rgba(4, 4, 20, 0.7);
+      backdrop-filter: blur(10px);
+      border: 3px solid var(--cy);
+      box-shadow: 0 0 15px rgba(0, 170, 204, 0.2);
+      overflow: hidden;
+    }
+
+    .eda-chart-img-wrap {
+      position: relative;
+      background: transparent;
+    }
+
+    .eda-chart-img-wrap img {
+      width: 100%;
+      display: block;
+      image-rendering: auto;
+    }
+
+    .eda-chart-img-wrap::before {
+      content: attr(data-title);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 170, 204, 0.2);
+      color: var(--cy);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 5px;
+      padding: 5px 8px;
+      z-index: 2;
+      text-shadow: 0 0 6px var(--cy);
+      border-bottom: 1px solid rgba(0, 170, 204, 0.3);
+    }
+
+    .eda-chart-insight {
+      padding: 10px 12px;
+      background: rgba(0, 170, 204, 0.08);
+      border-top: 2px solid rgba(0, 170, 204, 0.4);
+    }
+
+    .eda-chart-insight .ins-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: var(--cy);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .eda-chart-insight .ins-text {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 5px;
+      color: var(--wh);
+      line-height: 2.1;
+    }
+
+    .eda-inline-chart {
+      background: #111124;
+      border: 3px solid #8B0000;
+      padding: 10px;
+      margin: 10px 0 10px 30px;
+      position: relative
+    }
+
+    .eda-inline-chart::before {
+      content: attr(data-title);
+      display: block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 5px;
+      color: #fff;
+      background: #8B0000;
+      padding: 4px 8px;
+      margin: -10px -10px 8px -10px;
+    }
+
+    .eda-inline-chart canvas {
+      display: block;
+      max-width: 100%;
+      position: relative;
+      z-index: 2
+    }
+
+    /* ===================================================================
+   XG PREDICTOR
+=================================================================== */
+    .xg-full-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+      height: calc(100vh - 80px)
+    }
+
+    @media(max-width:780px) {
+      .xg-full-layout {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .xg-left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      padding: 20px;
+      max-width: 450px;
+      margin: 0 auto;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .xg-right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--dk);
+      border-left: 4px solid var(--gold)
+    }
+
+    .xg-section-title {
+      font-size: 8px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #000;
+      padding: 0 0 8px;
+      border-bottom: 2px solid var(--gold);
+      display: block
+    }
+
+    .pixel-select {
+      width: 100%;
+      background: #000;
+      color: var(--lm);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      padding: 9px;
+      border: 3px solid var(--gr);
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+      margin-bottom: 10px
+    }
+
+    .predict-xg-btn {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 14px;
+      border: 3px solid #fff;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      animation: pulse-btn 1.4s steps(2) infinite alternate
+    }
+
+    @keyframes pulse-btn {
+      from {
+        box-shadow: var(--shadow)
+      }
+
+      to {
+        box-shadow: 4px 4px 0 var(--gold);
+        border-color: var(--gold)
+      }
+    }
+
+    .xg-param-label {
+      font-size: 5px;
+      color: var(--cy);
+      display: block;
+      margin-bottom: 4px
+    }
+
+    .dist-display {
+      font-size: 10px;
+      color: var(--lm);
+      display: block;
+      margin-bottom: 12px
+    }
+
+    /* XG PREDICTOR — FLIP CARD — sprites independientes en cada cara */
+    .xg-sprite-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px
+    }
+
+    .xg-sprite-wrap .sprite-jugador {
+      transform: scale(2.2);
+      transform-origin: center bottom;
+      margin-bottom: 28px;
+      width: 64px;
+      height: 64px;
+    }
+
+    .xg-sprite-label {
+      font-size: 5px;
+      color: var(--cy);
+      text-align: center
+    }
+
+    .flip-card-container {
+      perspective: 1200px;
+      width: 100%;
+      max-width: 380px
+    }
+
+    .flip-card {
+      width: 100%;
+      height: 480px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .65s cubic-bezier(.4, 0, .2, 1);
+      cursor: pointer
+    }
+
+    .flip-card.flipped {
+      transform: rotateY(180deg)
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden
+    }
+
+    /* FRONT: pose-jarras + info */
+    .flip-front {
+      background: rgba(4, 4, 20, 0.92);
+      backdrop-filter: blur(8px);
+      border: 3px solid var(--cy);
+      box-shadow: 0 0 20px rgba(0, 170, 204, 0.3), var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 22px;
+    }
+
+    .card-sprite-front {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px
+    }
+
+    .card-sprite-front .sprite-jugador {
+      width: 100px;
+      height: 110px;
+      transform: scale(1.5);
+      transform-origin: center bottom;
+      margin-bottom: 26px;
+    }
+
+    .card-position-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 8px;
+      padding: 6px 16px;
+      border: 2px solid #fff;
+      box-shadow: 3px 3px 0 #000
+    }
+
+    .card-name {
+      font-size: 11px;
+      color: var(--gold);
+      text-align: center;
+      text-shadow: 2px 2px 0 #000
+    }
+
+    .card-team-label {
+      font-size: 6px;
+      color: var(--cy)
+    }
+
+    .card-hint {
+      font-size: 5px;
+      color: #aaa;
+      animation: blink 1s steps(1) infinite
+    }
+
+    /* BACK: stats arriba + sprite-jarras izq + canvas der */
+    /* Animación de salto del sprite al aterrizar en el reverso */
+    @keyframes sprite-land {
+      0% {
+        transform: translateY(-20px) scale(1.2);
+        opacity: 0;
+      }
+
+      60% {
+        transform: translateY(2px) scale(1.0);
+        opacity: 1;
+      }
+
+      80% {
+        transform: translateY(-4px) scale(1.0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(0) scale(1.0);
+        opacity: 1;
+      }
+    }
+
+    /* ===================================================================
+   XG PREDICTOR — FLIP CARD BACK: top-50% stats | bottom-50% sprite+circular
+=================================================================== */
+    .flip-back {
+      background: rgba(4, 4, 20, 0.95);
+      backdrop-filter: blur(8px);
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 20px rgba(232, 184, 0, 0.3), var(--shadow-lg);
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* TOP HALF (50%): nombre + stats aumentados */
+    .back-top-half {
+      height: 50%;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 8px;
+      gap: 4px;
+      overflow: hidden;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .flip-back .back-name {
+      font-size: 14px;
+      color: var(--gold);
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      color: var(--wh);
+      padding: 5px 0;
+      border-bottom: 1px solid #333
+    }
+
+    .stat-line .val {
+      color: var(--lm);
+      font-size: 9px;
+    }
+
+    /* BOTTOM HALF (50%): sprite izquierdo + circular derecho */
+    .back-bottom-half {
+      height: 50%;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* IZQUIERDA: anim_patear.png ocupa todo el espacio */
+    .back-sprite-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .back-sprite-left .sprite-jugador {
+      width: 100%;
+      height: 100%;
+      max-width: 140px;
+      background-image: url('./assets/anim_patear.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      image-rendering: pixelated;
+      animation: kick-loop 0.6s steps(1, end) infinite !important;
+      transform: unset;
+    }
+
+    /* Overrides de clases anteriores que puedan interferir */
+    .back-sprite-left .sprite-jugador.pose-jarras {
+      background-image: url('./assets/anim_patear.png') !important;
+    }
+
+    @keyframes kick-loop {
+      0% {
+        background-position: center bottom;
+      }
+
+      25% {
+        background-position: left bottom;
+      }
+
+      50% {
+        background-position: center bottom;
+      }
+
+      75% {
+        background-position: right bottom;
+      }
+
+      100% {
+        background-position: center bottom;
+      }
+    }
+
+    .back-sprite-label {
+      font-size: 4px;
+      color: var(--cy);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    /* DERECHA: progreso circular ampliado */
+    .circular-progress-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px;
+      border-left: 2px solid var(--cy);
+    }
+
+    .circular-progress-container .cp-label {
+      font-size: 5.5px;
+      color: var(--cy);
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .cp-value {
+      font-size: 26px;
+      color: var(--lm);
+      text-shadow: 0 0 10px var(--lm);
+      text-align: center
+    }
+
+    /* Animación de entrada al voltear la carta */
+    .flip-card.flipped .flip-back .back-sprite-left .sprite-jugador {
+      animation: sprite-land 0.5s ease-out 0.35s both, kick-loop 0.6s steps(1, end) 0.85s infinite !important;
+    }
+
+    /* ===================================================================
+   MATCH PREDICTOR
+=================================================================== */
+    .match-predictor-arena {
+      background: var(--gd2);
+      background-image:
+        repeating-linear-gradient(90deg, transparent 0, transparent 32px, rgba(0, 100, 30, .4) 32px, rgba(0, 100, 30, .4) 34px),
+        repeating-linear-gradient(0deg, transparent 0, transparent 32px, rgba(0, 100, 30, .4) 32px, rgba(0, 100, 30, .4) 34px);
+      border: 4px solid var(--wh);
+      box-shadow: var(--shadow-lg);
+      padding: 28px 20px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .match-predictor-arena::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 110px;
+      height: 110px;
+      border: 3px solid rgba(255, 255, 255, .25);
+      border-radius: 50%
+    }
+
+    .match-predictor-arena::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 100%;
+      background: rgba(255, 255, 255, .2)
+    }
+
+    .match-vs-layout {
+      display: flex;
+      gap: 16px;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+      width: 100%
+    }
+
+    .team-card {
+      flex: 1;
+      background: rgba(0, 0, 0, .72);
+      border: 3px solid var(--wh);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .1s
+    }
+
+    .team-card.selected {
+      border-color: var(--gold)
+    }
+
+    .team-badge-display {
+      font-size: 44px;
+      display: block;
+      margin-bottom: 7px
+    }
+
+    .team-name-display {
+      font-size: clamp(6px, 1.2vw, 8px);
+      color: var(--wh);
+      margin-bottom: 10px
+    }
+
+    .pixel-team-select {
+      background: #000;
+      color: var(--lm);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 5px;
+      padding: 7px 4px;
+      border: 2px solid var(--lm);
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #000
+    }
+
+    .vs-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-width: 130px;
+      padding: 0 8px
+    }
+
+    .vs-text {
+      font-size: clamp(18px, 2.8vw, 26px);
+      color: var(--gold);
+      text-shadow: 4px 4px 0 var(--red), 8px 8px 0 #000
+    }
+
+    .predict-match-btn {
+      background: var(--red);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      padding: 11px 10px;
+      border: 3px solid var(--gold);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      text-align: center;
+      animation: pulse-btn 1.4s steps(2) infinite alternate;
+      width: 100%
+    }
+
+    #match-result {
+      display: none;
+      background: rgba(4, 4, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border: 3px solid var(--cy);
+      box-shadow: 0 0 20px rgba(0, 170, 204, 0.3), var(--shadow-lg);
+      padding: 22px;
+      text-align: center;
+      margin-top: 22px;
+      width: 100%
+    }
+
+    #match-result h2 {
+      font-size: clamp(9px, 2.3vw, 18px);
+      color: var(--gold);
+      margin-bottom: 18px
+    }
+
+    .binary-result-container {
+      width: 100%;
+      margin: 0 auto
+    }
+
+    .binary-bar-wrap {
+      margin-bottom: 18px
+    }
+
+    .binary-bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: clamp(6px, 1.2vw, 9px)
+    }
+
+    .binary-bar-label .bl-name {
+      color: var(--wh)
+    }
+
+    .binary-bar-label .bl-val {
+      color: var(--gold)
+    }
+
+    .binary-bar-track {
+      height: 28px;
+      background: #111;
+      border: 3px solid var(--wh);
+      box-shadow: 3px 3px 0 #000;
+      overflow: hidden
+    }
+
+    .binary-bar-fill {
+      height: 100%;
+      width: 0;
+      transition: width 1.2s steps(24);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px
+    }
+
+    .binary-bar-fill.home {
+      background: linear-gradient(90deg, var(--bl) 0%, #0055ff 100%)
+    }
+
+    .binary-bar-fill.away {
+      background: linear-gradient(90deg, var(--red) 0%, #ff3333 100%)
+    }
+
+    .bin-pct {
+      font-size: 7px;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000
+    }
+
+    .result-goals-box {
+      display: inline-block;
+      margin-top: 14px
+    }
+
+    .result-goals-box .rg-val {
+      font-size: 28px;
+      color: var(--lm);
+      text-shadow: 0 0 10px var(--lm);
+      display: block
+    }
+
+    .result-goals-box .rg-label {
+      font-size: 6px;
+      color: var(--cy)
+    }
+
+    /* ===================================================================
+   CLUSTERS
+=================================================================== */
+    .formation-field {
+      background: var(--gd2);
+      background-image: repeating-linear-gradient(90deg, rgba(0, 120, 40, .4) 0, rgba(0, 120, 40, .4) 2px, transparent 2px, transparent 40px);
+      border: 4px solid #fff;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      margin-bottom: 22px;
+      padding-top: calc(min(85vw, 1200px)*.648);
+      width: 100%;
+    }
+
+    .pitch-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .formation-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      padding: 4%
+    }
+
+    .formation-half {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      padding: 6%
+    }
+
+    .formation-half-title {
+      font-size: clamp(5px, 1vw, 7px);
+      color: rgba(255, 255, 255, .8);
+      text-align: center;
+      margin-bottom: 6px
+    }
+
+    .cluster-node {
+      background: rgba(0, 0, 0, .8);
+      border: 3px solid var(--wh);
+      box-shadow: 3px 3px 0 #000;
+      padding: 7px 9px;
+      text-align: center;
+      cursor: default;
+      max-width: 180px;
+      transition: transform .1s
+    }
+
+    .cluster-node:hover {
+      transform: scale(1.04)
+    }
+
+    .cluster-node .cn-emoji {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 3px
+    }
+
+    .cluster-node .cn-title {
+      font-size: 5px;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 3px
+    }
+
+    .cluster-node .cn-desc {
+      font-size: 4px;
+      color: var(--wh);
+      line-height: 1.9
+    }
+
+    .formation-divider {
+      width: 3px;
+      background: rgba(255, 255, 255, .25);
+      align-self: stretch
+    }
+
+    .retro-chart-wrap {
+      background: #080818;
+      border: 2px solid var(--cy);
+      padding: 10px;
+      position: relative;
+      margin-top: 16px
+    }
+
+    .retro-chart-wrap::before {
+      content: attr(data-title);
+      display: block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 5px;
+      color: var(--cy);
+      background: rgba(0, 170, 204, 0.15);
+      padding: 4px 8px;
+      margin: -10px -10px 8px -10px;
+      border-bottom: 2px solid var(--cy);
+      text-shadow: 0 0 6px var(--cy);
+    }
+
+    .retro-chart-wrap canvas {
+      position: relative;
+      z-index: 2;
+      display: block;
+      max-width: 100%
+    }
+
+    /* ===================================================================
+   TV BROADCAST — Estudio_TV.jpg con CSS Grid para news overlay
+=================================================================== */
+    #screen-conclusions {
+      background: #050510
+    }
+
+    .tv-frame {
+      background: linear-gradient(180deg, #0a0a2e 0%, #000528 100%);
+      border: 4px solid #234;
+      box-shadow: 0 0 0 8px #000, 0 0 0 12px #234, 8px 8px 0 #000;
+      margin-bottom: 28px;
+      overflow: hidden
+    }
+
+    .tv-top-bar {
+      background: rgba(4, 4, 20, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 3px solid var(--cy);
+      box-shadow: 0 4px 10px rgba(0, 170, 204, 0.3);
+    }
+
+    .tv-channel-bug {
+      background: var(--red);
+      color: #fff;
+      font-size: 7px;
+      padding: 4px 10px;
+      border: 2px solid #fff;
+      flex-shrink: 0
+    }
+
+    .tv-show-title {
+      font-size: 7px;
+      color: var(--gold)
+    }
+
+    /* Studio: Estudio_TV.jpg full coverage + absolute positioned elements */
+    .tv-studio {
+      min-height: 340px;
+      position: relative;
+      background-image: url('./assets/Estudio_TV.jpg');
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    /* Scanline overlay */
+    .tv-studio::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 20, .07) 2px, rgba(0, 0, 20, .07) 4px);
+    }
+
+    /* Anchor: posición exacta del usuario */
+    .anchor-area {
+      position: absolute;
+      bottom: 20%;
+      left: -2%;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Imagen estática del presentador */
+    .presentador {
+      width: 120px;
+      height: 140px;
+      background-image: url('./assets/presentador_estatico.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    /* Placa de escritorio retro — -45px para subir encima de la base del presentador */
+    .anchor-caption {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: #4a2800;
+      background: var(--gold);
+      border: 4px solid #6b3c00;
+      border-bottom: 4px solid #3a1a00;
+      box-shadow: 2px 2px 0 #000, inset 0 1px 0 rgba(255, 255, 210, .5);
+      padding: 4px 8px;
+      letter-spacing: 0.5px;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1.8;
+      margin-top: -45px;
+    }
+
+    /* News screen: CSS Grid — posición exacta del usuario */
+    .news-screen {
+      position: absolute;
+      top: 0%;
+      left: 35%;
+      right: 4%;
+      bottom: 39%;
+      z-index: 5;
+      display: grid;
+      grid-template-rows: 1fr 1fr 1fr;
+      gap: 5px;
+      padding: 8px 12px;
+      background: rgba(0, 5, 50, .65);
+      border: 2px solid rgba(0, 80, 255, .3);
+    }
+
+    .news-headline {
+      font-size: clamp(5px, 1vw, 8px);
+      color: var(--gold);
+      border-left: 4px solid var(--red);
+      padding-left: 9px;
+      margin-bottom: 2px;
+      text-shadow: 1px 1px 0 #000
+    }
+
+    .news-text {
+      font-size: clamp(4px, .8vw, 6px);
+      color: var(--wh);
+      line-height: 1.9;
+      padding-left: 13px;
+      opacity: .92
+    }
+
+    /* Lower third ticker */
+    .lower-third {
+      background: rgba(4, 4, 25, 0.95);
+      border-top: 3px solid var(--cy);
+      box-shadow: 0 -4px 10px rgba(0, 170, 204, 0.3);
+      display: flex;
+      align-items: center;
+      height: 42px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .lt-bug {
+      background: var(--gold);
+      color: var(--dk);
+      font-size: 7px;
+      padding: 0 15px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 4px 0 0 #000
+    }
+
+    .lt-ticker-wrap {
+      flex: 1;
+      overflow: hidden;
+      height: 100%
+    }
+
+    .lt-ticker {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      white-space: nowrap;
+      animation: ticker-scroll 22s linear infinite;
+      font-size: 7px;
+      color: var(--wh);
+      gap: 60px
+    }
+
+    @keyframes ticker-scroll {
+      from {
+        transform: translateX(100%)
+      }
+
+      to {
+        transform: translateX(-200%)
+      }
+    }
+
+    .broadcast-exit-btn {
+      display: block;
+      margin: 28px auto;
+      background: rgba(4, 4, 20, 0.9);
+      backdrop-filter: blur(6px);
+      color: var(--cy);
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(6px, 1.2vw, 8px);
+      padding: 15px 22px;
+      border: 2px solid var(--cy);
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0, 170, 204, 0.4), var(--shadow-lg);
+      max-width: 650px;
+      width: 100%;
+      text-align: center;
+      line-height: 2.2;
+      transition: all 0.2s;
+    }
+
+    .broadcast-exit-btn:hover {
+      background: var(--cy);
+      color: var(--dk);
+      box-shadow: 0 0 25px var(--cy);
+    }
+
+    /* OTRO SCREEN: no usar screen-outro.outro-stage — see outro-bottom-pair */
+    #screen-outro {
+      background: radial-gradient(circle at center, #0a0a30 0%, #000 100%);
+      align-items: center;
+      justify-content: flex-end;
+      /* texto al fondo */
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 22px;
+    }
+
+    /* The old outro-stage is replaced by outro-bottom-pair inside outro-runner-stage → hidden */
+    .outro-stage {
+      display: none !important;
+    }
+
+    /* Full-screen overlay: holds runner-wrap + bottom-pair (pointer-events:none keeps clicks through) */
+    .outro-runner-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    .outro-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232, 184, 0, .18) 0%, transparent 70%);
+      animation: glow-pulse 1.2s steps(2) infinite alternate;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes glow-pulse {
+      from {
+        opacity: .5;
+        transform: translate(-50%, -50%) scale(.93)
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.07)
+      }
+    }
+
+    /* Sprite celebrar outro: 300% automático + animación sin !important en background-position
+   ⚠️  background-position: !important bloquea keyframes — NO se usa aquí
+   La animación sobreescribe background-position (declaración normal) correctamente */
+    .outro-celeb-sprite {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .outro-celeb-sprite .sprite-jugador {
+      width: 120px;
+      height: 218px;
+      background-image: url('./assets/anim_celebrar.png') !important;
+      background-size: 300% auto !important;
+      background-repeat: no-repeat !important;
+      animation: outro-celebrar 0.45s steps(3, end) infinite !important;
+      overflow: hidden;
+      transform: none;
+    }
+
+    @keyframes outro-celebrar {
+      from {
+        background-position: 0% center;
+      }
+
+      to {
+        background-position: 150% center;
+      }
+    }
+
+    /* Balón estático al lado del celebrar */
+    .outro-static-ball {
+      position: relative;
+      z-index: 2;
+      align-self: flex-end;
+      width: 40px;
+      height: 40px;
+      background-image: url('./assets/Balon16.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      image-rendering: pixelated;
+      margin-bottom: 8px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+   OUTRO — RUNNER DESDE ARRIBA (loop 8s)
+   anim_correr_frente.png: 3 frames (160+40+160+40+163 = 563px × 260px)
+   Usa 300% auto para auto-escala en el contenedor (100×138px)
+   Timing:
+     0–38%  : corre desde top hasta centro (pose correr)
+     38–44% : correr desaparece
+     44–50% : caida aparece y se desliza
+     50–88% : caida estática
+     88–95% : fade out
+     95-100%: reset arriba
+══════════════════════════════════════════════════════════════ */
+    /* ─ Wrapper para posicionar el runner (centrado y moviéndose desde arriba) ─ */
+    .outro-runner-wrap {
+      position: absolute;
+      left: calc(45%);
+      top: 0;
+      transform: translate(-50%, -50%);
+      animation: outro-run-pos 9s linear infinite;
+    }
+
+    @keyframes outro-run-pos {
+      0% {
+        top: -20%;
+      }
+
+      /* el jugador corre y 50px antes del centro se corta */
+      38% {
+        top: calc(50% - 50px);
+      }
+
+      100% {
+        top: calc(50% - 50px);
+      }
+    }
+
+    /* Sprite corriendo hacia el frente: SOLO controla escala y opacidad */
+    .outro-runner-sprite {
+      width: 120px;
+      height: 218px;
+      /* mismo tamaño que celebrar */
+      background-image: url('./assets/anim_correr_frente.png');
+      background-size: 300% auto;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      overflow: hidden;
+      animation:
+        run-frente 0.4s steps(3, end) infinite,
+        outro-runner-scale 9s linear infinite;
+    }
+
+    @keyframes outro-runner-scale {
+      0% {
+        transform: scale(1.2);
+        opacity: 1;
+      }
+
+      37.9% {
+        transform: scale(0.9);
+        opacity: 1;
+      }
+
+      38% {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+    }
+
+    /* Par inferior: caida + celebrar centrados, siempre en el mismo lugar */
+    .outro-bottom-pair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      z-index: 3;
+    }
+
+    /* Sprite de caída: empieza arriba (fuera del par) y se desliza hacia abajo hasta encajar */
+    .outro-caida-sprite {
+      width: 120px;
+      height: 218px;
+      background-image: url('./assets/caida_frente.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      image-rendering: pixelated;
+      /* Deslizamiento: arriba → centro (cuando el runner desaparece) */
+      animation: outro-caida-slide 9s ease-out infinite;
+    }
+
+    @keyframes outro-caida-slide {
+      0% {
+        transform: translateY(-40px);
+        opacity: 0;
+      }
+
+      38% {
+        transform: translateY(-40px);
+        opacity: 0;
+      }
+
+      /* Aparece "inmediatamente" (10px después del corte conceptualmente) */
+      38.1% {
+        transform: translateY(-40px);
+        opacity: 1;
+      }
+
+      /* Se desliza hasta el centro (0) en ~0.4s */
+      43% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      87% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      /* fade out estático */
+      93% {
+        transform: translateY(0);
+        opacity: 0;
+      }
+
+      100% {
+        transform: translateY(-40px);
+        opacity: 0;
+      }
+    }
+
+
+
+    .outro-message {
+      font-size: clamp(7px, 1.5vw, 10px);
+      color: var(--lm);
+      text-align: center;
+      line-height: 2.8;
+      text-shadow: 0 0 8px rgba(68, 238, 0, .5)
+    }
+
+    .outro-credits {
+      font-size: 5px;
+      color: #444;
+      text-align: center;
+      line-height: 2.2
+    }
+
+    .return-menu-btn {
+      background: rgba(4, 4, 20, 0.9);
+      color: var(--cy);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      padding: 13px 22px;
+      border: 2px solid var(--cy);
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(0, 170, 204, 0.4);
+      animation: blink 1.4s steps(1) infinite;
+      transition: all 0.2s;
+    }
+
+    .return-menu-btn:hover {
+      background: var(--cy);
+      color: var(--dk);
+      box-shadow: 0 0 20px var(--cy);
+      animation: none;
+    }
+
+    /* ===================================================================
+   INTRO SECTION
+=================================================================== */
+    .intro-hero {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+      flex-wrap: wrap
+    }
+
+    .intro-badge {
+      min-width: 170px;
+      background: rgba(4, 4, 20, 0.9);
+      backdrop-filter: blur(8px);
+      border: 3px solid var(--cy);
+      box-shadow: 0 0 20px rgba(0, 170, 204, 0.3), var(--shadow-lg);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .intro-badge .badge-lion {
+      font-size: 52px;
+      display: block;
+      margin-bottom: 8px
+    }
+
+    .intro-badge .badge-text {
+      font-size: 7px;
+      color: var(--gold);
+      line-height: 2.2
+    }
+  </style>
+</head>
+
+<body>
+
+  <script>
+    // Inyectar partículas dinámicas al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+      const pCount = 35;
+      const particleStyle = document.createElement('style');
+      particleStyle.innerHTML = `
+        @keyframes floatUp {
+          0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+          10% { opacity: 0.5; }
+          90% { opacity: 0.5; }
+          100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes tickerScroll {
+          0% { transform: translateX(100vw); }
+          100% { transform: translateX(-150%); }
+        }
+        .pixel-particle {
+          position: fixed;
+          background: rgba(0, 170, 204, 0.4);
+          width: 4px;
+          height: 4px;
+          z-index: 0;
+          pointer-events: none;
+          animation: floatUp 15s linear infinite;
+        }
+      `;
+      document.head.appendChild(particleStyle);
+
+      for (let i = 0; i < pCount; i++) {
+        let p = document.createElement('div');
+        p.className = 'pixel-particle';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        p.style.opacity = Math.random() * 0.4 + 0.1;
+        document.body.appendChild(p);
+      }
+      initMenuInteractions();
+    });
+
+    function initMenuInteractions() {
+      const crtContent = document.getElementById('crt-content');
+      const buttons = document.querySelectorAll('.menu-btn');
+
+      const sectionInfo = {
+        'intro': { title: '01 INTRO', desc: 'SISTEMA CARGADO...' },
+        'eda': { title: '02 TACTICAL', desc: 'LEYENDO PITCH...' },
+        'xg-model': { title: '03 XG MODEL', desc: 'CARGANDO REDES...' },
+        'xg-predictor': { title: '04 PREDICTOR', desc: 'XG ONLINE ⚡' },
+        'match-model': { title: '05 MATCH MODEL', desc: 'BALANCEANDO...' },
+        'match-predictor': { title: '06 MATCH PRED', desc: 'SIMULADOR 🏙️' },
+        'clusters': { title: '07 CLUSTERS', desc: 'K-MEANS ACTIVO' },
+        'conclusions': { title: '08 TV BROADCAST', desc: 'AL AIRE 📺' }
+      };
+
+      buttons.forEach(btn => {
+        let ballL = null, ballR = null;
+
+        btn.addEventListener('mouseenter', () => {
+          const target = btn.getAttribute('data-target');
+          if (sectionInfo[target]) {
+            crtContent.innerHTML = `
+              <img src="./assets/logo.png" style="width:40px; margin-bottom:6px; image-rendering:pixelated; filter:drop-shadow(0 0 8px rgba(0,170,204,0.9));">
+              <span style="color:var(--cy); font-size:clamp(5px,0.9vw,8px); display:block;">${sectionInfo[target].title}</span>
+              <span style="color:var(--gold); font-size:clamp(4px,0.7vw,6px); margin-top:5px; display:block;">${sectionInfo[target].desc}</span>
+            `;
+          }
+
+          if (!ballL) {
+            ballL = document.createElement('div');
+            ballL.className = 'orbit-ball ball-l';
+            ballR = document.createElement('div');
+            ballR.className = 'orbit-ball ball-r';
+            
+            // Colocar en el contenedor padre para evitar el clip-path del botón
+            btn.parentElement.appendChild(ballL);
+            btn.parentElement.appendChild(ballR);
+
+            // Posicionamiento dinámico sincronizado con el botón
+            const updatePos = () => {
+              if(!ballL) return;
+              const rect = btn.getBoundingClientRect();
+              const parentRect = btn.parentElement.getBoundingClientRect();
+              const top = rect.top - parentRect.top + (rect.height / 2) - 12;
+              
+              ballL.style.top = top + 'px';
+              ballL.style.left = (rect.left - parentRect.left - 20) + 'px';
+              
+              ballR.style.top = top + 'px';
+              ballR.style.left = (rect.right - parentRect.left + 20) + 'px';
+              
+              requestAnimationFrame(updatePos);
+            };
+            
+            updatePos();
+            requestAnimationFrame(() => {
+              ballL.classList.add('visible');
+              ballR.classList.add('visible');
+            });
+          }
+        });
+
+        btn.addEventListener('mouseleave', () => {
+          crtContent.innerHTML = `
+            <img src="./assets/logo.png" style="width:48px; margin-bottom:8px; image-rendering:pixelated; filter:drop-shadow(0 0 6px rgba(0,170,204,0.7));">
+            <span style="color:var(--cy); font-size:clamp(5px,0.9vw,8px); display:block;">PREMIER LEAGUE</span>
+            <span style="color:var(--gold); font-size:clamp(4px,0.7vw,6px); margin-top:6px; display:block;">AWAITING INPUT...</span>
+          `;
+          if (ballL) {
+            ballL.classList.remove('visible');
+            ballR.classList.remove('visible');
+            const tempL = ballL, tempR = ballR;
+            ballL = null; ballR = null;
+            setTimeout(() => {
+              tempL.remove(); tempR.remove();
+            }, 200);
+          }
+        });
+      });
+
+      // Menu Player Idle Ball Animation
+      const ball = document.getElementById('menu-ball');
+      const menuPlayer = document.getElementById('menu-player');
+      setInterval(() => {
+        const menuScreen = document.getElementById('screen-menu');
+        if (menuScreen && menuScreen.classList.contains('active')) {
+          menuPlayer.classList.add('is-kicking');
+          let dirX = Math.random() > 0.5 ? 1 : -1;
+          ball.style.transition = 'transform 1.2s cubic-bezier(0.1, 0.8, 0.3, 1)';
+          ball.style.transform = `translate(${dirX * (Math.random() * 300 + 200)}px, ${Math.random() * -300 - 100}px) rotate(${Math.random() * 720}deg)`;
+
+          setTimeout(() => {
+            menuPlayer.classList.remove('is-kicking');
+            ball.style.transition = 'transform 0.8s ease-in';
+            ball.style.transform = 'translate(0, 0) rotate(0deg)';
+          }, 1200);
+        }
+      }, 5000);
+    }
+  </script>
+
+  <div id="ball-transition">
+    <div class="transition-ball" id="trans-ball"></div>
+  </div>
+  <div id="match-flash"><span class="match-word">⚽ MATCH! ⚽</span></div>
+
+  <!-- ══════════ 1. START SCREEN ══════════ -->
+  <div id="screen-start" class="screen active">
+    <div class="start-logo">
+      <span class="title-main">⚽ PL PREDICTOR 95 ⚽</span>
+      <span class="title-sub">MACHINE LEARNING CHAMPIONSHIP EDITION</span>
+      <span class="title-year">─── SEGA GENESIS · 16-BIT ───</span>
+    </div>
+    <p class="press-start-text">▶ PRESS ANY KEY TO START ◀</p>
+    <p class="start-copyright">© 1995 ML CHAMPIONSHIP LTD — UNIVERSIDAD EXTERNADO DE COLOMBIA<br>TALLER 2 — MACHINE
+      LEARNING I — ALL STATS RESERVED</p>
+  </div>
+
+  <!-- ══════════ 2. MENU ══════════ -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-pitch-bg"></div>
+
+    <!-- Jugador en pantalla completa: corre desde abajo-centro hasta el centro (one-shot) -->
+    <div id="menu-player-stage">
+      <div id="menu-player">
+        <!-- Wrapper 1: corriendo de espalda (filmstrip 3 frames) -->
+        <div class="mps-correr">
+          <div class="sprite-jugador anim-correr"></div>
+        </div>
+        <!-- Wrapper 2: mirando al frente (pose estática) -->
+        <div class="mps-frente">
+          <div class="sprite-jugador pose-frente"></div>
+        </div>
+        <!-- Balón en los pies: aparece cuando el jugador se detiene al centro -->
+        <img class="menu-ball-img" id="menu-ball" src="./assets/Balon16.png" alt="ball"
+          style="image-rendering:pixelated">
+      </div>
+    </div>
+
+    <div class="menu-left">
+      <span class="menu-title">◄ MAPA DE ANÁLISIS ►</span>
+      <button class="menu-btn" data-target="intro"><span>01 INTRO</span></button>
+      <button class="menu-btn" data-target="eda"><span>02 TACTICAL PITCH</span></button>
+      <button class="menu-btn" data-target="xg-model"><span>03 XG MODEL</span></button>
+      <button class="menu-btn" data-target="xg-predictor"><span>04 XG PREDICTOR</span></button>
+      <button class="menu-btn" data-target="match-model"><span>05 MATCH MODEL</span></button>
+      <button class="menu-btn" data-target="match-predictor"><span>06 MATCH PREDICTOR</span></button>
+      <button class="menu-btn" data-target="clusters"><span>07 FORMATION CLUSTERS</span></button>
+      <button class="menu-btn" data-target="conclusions"><span>08 TV BROACAST 📺</span></button>
+    </div>
+
+    <div class="menu-right" style="padding-top: 30px;">
+      <!-- TV Retro con pantalla integrada -->
+      <div class="tv-retro-wrap">
+        <img src="./assets/Tv_retro.png" alt="TV Retro" class="tv-body">
+        <!-- Pantalla del TV: contenido dinámico del CRT preview -->
+        <div class="tv-screen-area" id="crt-content"
+          style="transition: background-color 0.3s;">
+          <img src="./assets/logo.png" alt="Logo"
+            style="width:48px; margin-bottom:8px; image-rendering:pixelated; filter:drop-shadow(0 0 6px rgba(0,170,204,0.7));">
+          <span style="color:var(--cy); font-size:clamp(5px, 0.9vw, 8px); display:block;">PREMIER LEAGUE</span>
+          <span style="color:var(--gold); font-size:clamp(4px, 0.7vw, 6px); margin-top:6px; display:block;">AWAITING INPUT...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ticker Inferior — Datos actualizados Temporada 2025/26 -->
+    <div class="menu-ticker"
+      style="position:absolute; bottom:0; left:0; width:100%; background:rgba(10, 0, 10, 0.95); border-top: 3px solid var(--red); z-index:20; overflow:hidden; padding:10px 0; color:var(--wh); font-size:10px; font-family:'Press Start 2P', monospace; box-shadow: 0 -4px 10px rgba(200,0,0,0.2);">
+      <div style="white-space:nowrap; animation: tickerScroll 30s linear infinite;">
+        🔴 LIVE 25/26 │ 1. LIVERPOOL (82 PTS) 🏆 │ 2. ARSENAL (74 PTS) │ 3. MAN CITY (67 PTS) │ 4. CHELSEA (63 PTS) │ 5. NEWCASTLE (60 PTS) │ 6. NOTT. FOREST (59 PTS) │ 7. ASTON VILLA (56 PTS) │ 8. BRIGHTON (54 PTS) │ ⚠️ ZONA DESCENSO: 18. SOUTHAMPTON (12 PTS) │ 19. IPSWICH (17 PTS) │ 20. LEICESTER (16 PTS) │ ⚽ xG LEADER: M. SALAH (24.1) │ 🎯 ASISTENCIAS: B. SAKA (15) │ 🔥 GOL JORNADA: SALAH FREE-KICK vs MAN CITY 95' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ INTRO ══════════ -->
+  <div id="screen-intro" class="section-screen" style="background:#020205;">
+    <div class="section-header"
+      style="background: rgba(8, 8, 24, 0.9); backdrop-filter: blur(10px); border-bottom: 3px solid var(--cy); box-shadow: 0 4px 10px rgba(0, 170, 204, 0.4);">
+      <h1 class="neon-text-cy" style="color:var(--wh);">01 ▶ INTRO &amp; CONTEXT</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+    <div class="section-content">
+      <div class="intro-hero" style="margin-bottom: 25px;">
+        <div class="intro-badge"
+          style="background:rgba(8, 8, 24, 0.8); border: 4px solid var(--cy); box-shadow: 0 0 15px rgba(0, 170, 204, 0.3);">
+          <img src="./assets/logo.png" alt="Logo"
+            style="width:90px; margin-bottom:12px; image-rendering:pixelated; filter:drop-shadow(0 0 10px var(--cy));">
+          <span class="badge-text" style="font-size: 6px; color:var(--wh);">PREMIER<br>LEAGUE<br><span
+              style="color:var(--cy)">──────</span><br>ML ANALYSIS<br>SEASON
+            25/26</span>
+        </div>
+        <div class="pixel-card" style="flex:1; padding: 25px; border-color: var(--cy);">
+          <h2 class="neon-text-cy" style="color:var(--cy);">◀ CONTEXTO DEPORTIVO Y OBJETIVOS ANALÍTICOS ▶</h2>
+          <p style="font-size: clamp(7px, 1.3vw, 10px); color:var(--wh); line-height: 2.4; margin-bottom: 20px;">
+            La Premier League inglesa es ampliamente considerada la liga de fútbol más competitiva y económicamente
+            poderosa del mundo, caracterizada por un ritmo vertiginoso y una varianza estadística brutal. En este
+            proyecto incursionamos en la vanguardia analítica del deporte rey, pasando del análisis cualitativo y las
+            corazonadas tácticas hacia la certeza del Machine Learning.
+          </p>
+
+          <!-- Contenedor flex para alinear los cajones horizontalmente o en cascada -->
+          <div style="display:flex; flex-direction:column; gap:16px; margin-top:20px;">
+
+            <div class="glass-panel"
+              style="border:2px solid var(--cy); box-shadow: 0 0 10px rgba(0,170,204,0.3); padding:15px; display:flex; align-items:center; gap:15px; border-radius:8px;">
+              <div style="font-size:24px; color:var(--cy); min-width:40px; text-align:center;">🎯</div>
+              <div>
+                <strong
+                  style="color:var(--cy); font-size:clamp(6px, 1.1vw, 8px); display:block; margin-bottom:6px;">OBJETIVO
+                  1 — xG ENGINE:</strong>
+                <span style="color:var(--wh); font-size:clamp(5px, 1vw, 7px); line-height:1.8;">Creación de un motor
+                  algorítmico de <strong style="color:var(--lm);">Expected Goals (xG)</strong> para auditar
+                  matemáticamente la peligrosidad real de cualquier remate a portería.</span>
+              </div>
+            </div>
+
+            <div class="glass-panel"
+              style="border:2px solid var(--wh); box-shadow:0 0 10px rgba(255,255,255,0.3); padding:15px; display:flex; align-items:center; gap:15px; border-radius:8px;">
+              <div style="font-size:24px; color:var(--wh); min-width:40px; text-align:center;">🤖</div>
+              <div>
+                <strong
+                  style="color:var(--wh); font-size:clamp(6px, 1.1vw, 8px); display:block; margin-bottom:6px;">OBJETIVO
+                  2 — MATCH PREDICTOR:</strong>
+                <span style="color:var(--wh); font-size:clamp(5px, 1vw, 7px); line-height:1.8;">Implementación de un
+                  <strong style="color:var(--cy);">Match Predictor Binario</strong> libre de fuga de datos capaz de
+                  pronosticar al ganador en casa apoyado en historiales rodantes, jerarquía ELO y desempeño táctico
+                  esperado (Puntos Esperados).</span>
+              </div>
+            </div>
+
+            <div class="glass-panel"
+              style="border:2px solid var(--red); box-shadow: 0 0 10px rgba(200,0,0,0.3); padding:15px; display:flex; align-items:center; gap:15px; border-radius:8px;">
+              <div style="font-size:24px; color:var(--red); min-width:40px; text-align:center;">🆚</div>
+              <div>
+                <strong style="color:var(--red); font-size:clamp(6px, 1.1vw, 8px); display:block; margin-bottom:6px;">EL
+                  BENCHMARK (NUESTRO RIVAL):</strong>
+                <span style="color:var(--wh); font-size:clamp(5px, 1vw, 7px); line-height:1.8;">Derrotar
+                  computacionalmente el <strong style="color:var(--cy);">49.8%</strong> de exactitud predictiva del
+                  gigante corporativo de apuestas, <strong
+                    style="color:var(--wh); background:var(--red); padding:2px 4px; border-radius:3px;">Bet365</strong>.</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div
+        style="text-align:center; padding: 30px 10px; background: rgba(0,25,10,0.6); border: 4px dashed var(--gold); margin-top:20px; box-shadow: inset 0 0 20px #000;">
+        <span
+          style="display:block; font-size:clamp(12px, 2vw, 18px); color:var(--lm); font-style:italic; text-shadow: 3px 3px 0 var(--gd2), 5px 5px 0 #000; line-height:1.8;">
+          ¡QUE RUEDE EL BALÓN Y HABLEN LOS DATOS!
+        </span>
+        <span
+          style="display:block; font-size:clamp(9px, 1.5vw, 12px); color:var(--wh); text-shadow: 2px 2px 0 #000; margin-top:15px; letter-spacing: 1px;">
+          LA VICTORIA YA NO ES CUESTIÓN DE SUERTE, ES CUESTIÓN DE ALGORITMOS.
+        </span>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ══════════ EDA ══════════ -->
+  <div id="screen-eda" class="section-screen"
+    style="background: linear-gradient(rgba(4, 4, 12, 0.7), rgba(4, 4, 12, 0.8)), url('./assets/cyber_tactics.png') center/cover fixed;">
+    <div class="section-header">
+      <h1 class="neon-text-cy" style="color:var(--cy);">02 ▶ TACTICAL PITCH (EDA)</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+    <div class="section-content">
+      <div class="notepad-title neon-text-cy" style="color:var(--cy); margin-left:68px; margin-bottom: 15px;">📋
+        INTEGRACIÓN Y CARGA DE DATOS</div>
+      <div class="glass-panel"
+        style="margin-left:38px; margin-right:38px; margin-bottom: 30px; padding: 20px; border-radius: 8px; border: 2px solid rgba(0,170,204,0.3); color:var(--wh); font-size:clamp(8px, 1.3vw, 11px); line-height:2.2;">
+        Nuestra ventaja estructural recae en la fusión de tres inmensas fuentes de información:
+        <ul style="margin-top:10px; padding-left:20px;">
+          <li style="margin-bottom:8px;"><strong>Capa Event-Level (API Histórica):</strong> <code>players.csv</code>,
+            <code>matches.csv</code>, <code>events.csv</code>. Más de 440k registros de tiros, pases, ubicaciones x/y
+            que nos dan el microscopio del juego partido a partido.
+          </li>
+          <li style="margin-bottom:8px;"><strong>Capa Macro (Librería SoccerData - Web/API):</strong> Capturamos el
+            <code>Club Elo Rating</code>, un ránking dinámico que clasifica matemáticamente la "Fuerza histórica e
+            internacional" de los clubes otorgando jerarquía pura.
+          </li>
+          <li><strong>Capa Inteligencia Táctica (FootyStats Scraper Manual Temporada 25/26):</strong> Mediante volcados
+            en Markdown y la programación de un parser exahustivo (<code>process_footystats.py</code>), convertimos 8
+            tablas de FootyStats en un glorioso archivo <code>footystats_tactical_25_26.csv</code>. Este inyectó
+            métricas modernas vitales: <code>xG diferencial</code>, <code>xPts diferencial</code> y <code>Forma</code>
+            numérica basada en las últimas 6 jornadas. Todo este poder, depurado para esquivar el "ruido de internet"
+            sin perder a un club como el Leeds United en el proceso.</li>
+        </ul>
+      </div>
+
+      <div class="notepad-title neon-text-cy" style="color:var(--cy);margin-left:68px; margin-bottom: 15px;">📋 SCOUTING
+        REPORT — EDA
+        NUEVO PARADIGMA</div>
+      <div class="glass-panel"
+        style="margin-left:38px; margin-right:38px; margin-bottom: 30px; padding: 20px; border-radius: 8px; border: 2px solid rgba(0,170,204,0.3); color:var(--wh); font-size:clamp(8px, 1.3vw, 11px); line-height:2.2;">
+        Para dominar los datos, primero hay que observarlos. Generamos <strong style="color:var(--gold);">nueve
+          perspectivas exploratorias</strong>
+        reemplazando el enfoque convencional por un acercamiento analítico profundo distribuido en tres temáticas
+        maestras, fusionando la Micro-táctica de la API con la Macro-táctica global:
+      </div>
+      <div class="eda-charts-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:20px;margin-left:30px">
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="📈 DISTRIBUCIÓN GOLES"><img src="graphs/eda_1_goles.png"
+              style="width:100%;"></div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">La fuerza ofensiva y el
+              estado
+              de forma tienen una correlación inicial positiva (+0.12) con la victoria en casa. El "momentum" empuja la
+              balanza.</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="📊 CLUB ELO RATING"><img src="graphs/eda_2_elo.png"
+              style="width:100%;">
+          </div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">La liga promedia 2.77 goles
+              (μ). Las goleadas asimétricas son atípicas, fundamentando empíricamente la línea de apuestas "Over/Under
+              2.5".</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="⚔️ EFICACIA DISTANCIA"><img src="graphs/eda_3_distancia.png"
+              style="width:100%;">
+          </div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">Podemos ver qué equipos
+              rompen
+              su jerarquía. Detectamos rápido la sobrerrepresentación goleadora (overperforming) o las sequías
+              inexplicables.</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="🔥 XG vs GOLES"><img src="graphs/eda_4_xg_gf.png"
+              style="width:100%;"></div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">Casi el 75% de los goles (610
+              de 807) ocurren a menos de 18 yardas del arco. El fuego cruzado exterior panorámico resulta
+              ineficiente.</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="📏 FORMA vs XPTS"><img src="graphs/eda_5_form_xpts.png"
+              style="width:100%;"></div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">Disparar a menos de 18 yardas
+              tiene ~16.6% de conversión. Al alejarse, la tasa de éxito se desploma violentamente a un escaso
+              5.5%.</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="⚡ BTTS TENDENCIA"><img src="graphs/eda_6_btts.png"
+              style="width:100%;">
+          </div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">El predictor de oro: Una
+              jugada
+              regular anota el 5.4%, pero etiquetada como "Big Chance", la probabilidad estalla al 36.6%.</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="🎯 XG DEFENSA ATAQUE"><img src="graphs/eda_7_xg_vs_xga.png"
+              style="width:100%;">
+          </div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">Semenyo (+5.07 goles) y Bruno
+              G. destruyen su xG. Quienes orbitan alto a la izquierda son finalizadores de élite que desafían al
+              algoritmo.</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="🕸️ ÁNGULO DISPARO"><img src="graphs/eda_8_angulo.png"
+              style="width:100%;"></div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">La IA aisló autónomamente 3
+              firmas usando Threat, Creativity e Influence, dibujando perfiles puros de "Asesinos", "Creadores" y
+              "Anclas".</span></div>
+        </div>
+        <div class="eda-chart-card glass-panel"
+          style="border:3px solid var(--cy); display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="eda-chart-img-wrap" data-title="🦵 CS vs PUNTOS"><img src="graphs/eda_9_cs_ppg.png"
+              style="width:100%;"></div>
+          <div class="eda-chart-insight"
+            style="padding:10px; border-top:3px solid var(--cy); background:rgba(0,170,204,0.1);"><span
+              style="color:var(--wh);font-size:clamp(8px, 1.3vw, 11px); font-weight:bold;">El pie derecho manda (50.8%),
+              la zurda castiga 232 veces, pero el poderoso juego aéreo inglés sigue vivo con 153 goles de cabeza.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ══════════ XG MODEL ANALYSIS ══════════ -->
+  <div id="screen-xg-model" class="section-screen">
+    <div class="section-header">
+      <h1>03 ▶ XG MODEL ANALYSIS</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+    <div class="section-content" style="padding-bottom: 50px;">
+      <div class="notepad-title"
+        style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">4.
+        Modelo 1 (Expected Goals): Feature Engineering Inteligente</div>
+      <div style="font-size:clamp(7px, 1.3vw, 10px); color:var(--wh); margin-bottom: 20px; line-height: 1.6;">
+        Nuestro <code>events.csv</code> contenía coordenadas. Transformamos esos inputs planos mediante Feature
+        Engineering, yéndonos mucho más lejos del plano básico gracias a los nuevos volcados tácticos.<br><br>
+        Además de la Distancia Trigonométrica al Arco y el Ángulo al Arco, diseñamos 3 <strong
+          style="color:var(--cy)">Variables Totalmente Innovadoras</strong>:
+      </div>
+
+      <div style="display: flex; gap: 15px; margin-bottom: 40px; flex-wrap: wrap;">
+        <div
+          style="flex: 1; min-width: 200px; border: 2px solid var(--gd); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: var(--gd); font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            1. team_elo_rating</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">Acoplamos al instante exacto del tiro la
+            Jerarquía Global del equipo que remata.</div>
+        </div>
+        <div
+          style="flex: 1; min-width: 200px; border: 2px solid var(--cy); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: var(--cy); font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            2. team_base_xG</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">Una variable que hereda directamente el
+            índice histórico de peligrosidad de su escuadra en FootyStats.</div>
+        </div>
+        <div
+          style="flex: 1; min-width: 200px; border: 2px solid var(--red); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: #ff3344; font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            3. team_form_momentum</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">Codificamos al vuelo si el club ejecutor
+            venía destruyendo la liga (3 pts por "W", 1pt por "D") en las jornadas previas de 2025/2026. ¡La confianza
+            infla la red!</div>
+        </div>
+      </div>
+
+      <div class="notepad-title"
+        style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">5.
+        Proceso y Baseline del Modelo 1 (Expected Goals)</div>
+      <div style="font-size:clamp(7px, 1.3vw, 10px); color:var(--wh); margin-bottom: 20px; line-height: 1.6;">
+        Sometimos miles de remates a nuestro Baseline de <strong style="color:var(--cy)">Regresión Logística con
+          Penalización L2 (Rebalanceada)</strong>.<br><br>
+        <span style="color:var(--gd); font-weight:bold;">Análisis de Coeficientes Base (¿Qué factores detonan un
+          Gol?):</span><br>
+        Extraímos los coeficientes absolutos para dilucidar qué impulsa la ecuación de un remate.
+      </div>
+
+      <div style="display: flex; gap: 15px; margin-bottom: 40px; flex-wrap: wrap;">
+        <div
+          style="flex: 1; min-width: 300px; border: 2px solid #00ff00; padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: #00ff00; font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            🔝 Mayor Peso Positivo</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);"><code>team_xG_base</code> (+0.0868). La
+            herencia histórica ofensiva empuja drásticamente la capacidad de anotar en la métrica.</div>
+        </div>
+        <div
+          style="flex: 1; min-width: 300px; border: 2px solid var(--red); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: #ff3344; font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            📉 Mayor Peso Negativo (Castigo)</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);"><code>angle_to_goal</code> (-0.7626). Si el
+            jugador está demasiado de lado, el arco se cierra exponencialmente cortando la predicción directa.</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 20px; margin-bottom: 40px; flex-wrap: wrap; align-items: flex-start;">
+        <div style="flex: 2; min-width: 300px;">
+          <div
+            style="color: var(--gd); font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            Desempeño Baseline LogReg M1 (Impulsado por SMOTE):</div>
+          <div style="overflow-x:auto;">
+            <table class="pixel-table" style="width: 100%; font-size: clamp(8px, 1.4vw, 11px);">
+              <thead>
+                <tr>
+                  <th>Métrica</th>
+                  <th>Valor Baseline</th>
+                  <th>Significado / Contexto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Accuracy</td>
+                  <td>57.15%</td>
+                  <td>Exactitud General (Rebajada intencionalmente para evitar over-fitting en fallos).</td>
+                </tr>
+                <tr>
+                  <td>Precision</td>
+                  <td>16.59%</td>
+                  <td>Qué tan acertado está el modelo cuando jura que será Gol.</td>
+                </tr>
+                <tr style="color: var(--gd); background: rgba(255,215,0,0.1);">
+                  <td><strong>Recall (Sensibilidad) 🔥</strong></td>
+                  <td><strong>59.34%</strong></td>
+                  <td><strong>VITAL:</strong> De los Goles Reales absolutos, logramos atraparlos. Interpolamos con SMOTE
+                    para curar el desbalance de clases.</td>
+                </tr>
+                <tr style="color: var(--gd); background: rgba(255,215,0,0.1);">
+                  <td><strong>F1-Score 🔥</strong></td>
+                  <td><strong>25.93%</strong></td>
+                  <td><strong>VITAL:</strong> Balance armónico vital entre Recall y Precision.</td>
+                </tr>
+                <tr>
+                  <td>ROC-AUC</td>
+                  <td>62.21%</td>
+                  <td>Capacidad de dominar el ruido base 50/50.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div style="flex: 1; min-width: 250px;">
+          <div
+            style="color: var(--gd); font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            Matriz de Confusión LogReg M1:</div>
+          <div style="overflow-x:auto;">
+            <table class="pixel-table" style="width: 100%; font-size: clamp(8px, 1.4vw, 11px);">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Predicción Falla</th>
+                  <th>Predicción ¡GOL!</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--cy)">Tiro Falla Real</strong></td>
+                  <td>715</td>
+                  <td>543</td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--cy)">GOL Real</strong></td>
+                  <td>74</td>
+                  <td style="color:var(--gd); font-weight:bold;">108</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="notepad-title"
+        style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">6.
+        Confrontación a Muerte: LogReg vs Arquitecturas Complejas M1</div>
+      <div style="font-size:clamp(7px, 1.3vw, 10px); color:var(--wh); margin-bottom: 20px; line-height: 1.6;">
+        Corrimos un Benchmark contra los Titanes Computacionales extrayendo cada neurona.
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="pixel-table" style="width: 100%; font-size: clamp(8px, 1.4vw, 11px); margin-bottom: 20px;">
+          <thead>
+            <tr>
+              <th>Arquitectura</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th style="color: var(--rd);">Recall 🔥</th>
+              <th style="color: var(--rd);">F1-Score 🔥</th>
+              <th>ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Baseline LogReg (SMOTE)</td>
+              <td>57.15%</td>
+              <td>16.59%</td>
+              <td>59.34%</td>
+              <td>25.93%</td>
+              <td>62.21%</td>
+            </tr>
+            <tr>
+              <td>XGBoost</td>
+              <td>80.63%</td>
+              <td>29.88%</td>
+              <td>39.56%</td>
+              <td>34.04%</td>
+              <td>69.68%</td>
+            </tr>
+            <tr>
+              <td>SVM</td>
+              <td>12.64%</td>
+              <td>12.64%</td>
+              <td>100.0%</td>
+              <td>22.44%</td>
+              <td>35.70%</td>
+            </tr>
+            <tr>
+              <td>Neural Net</td>
+              <td>87.36%</td>
+              <td>0.00%</td>
+              <td>0.00%</td>
+              <td>0.00%</td>
+              <td>67.12%</td>
+            </tr>
+            <tr class="champion" style="border: 2px solid var(--gd); background: rgba(255,215,0,0.1);">
+              <td style="color: var(--gd); font-weight: bold;">👑 Random Forest</td>
+              <td style="color: var(--gd); font-weight: bold;">70.83%</td>
+              <td style="color: var(--gd); font-weight: bold;">24.68%</td>
+              <td style="color: var(--rd);">63.74%</td>
+              <td style="color: var(--rd);">35.58%</td>
+              <td style="color: var(--gd);">73.29%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        style="border-left: 4px solid var(--rd); padding-left: 15px; padding-top: 10px; padding-bottom: 10px; background: rgba(255,0,0,0.2); font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">
+        <strong style="color: var(--rd);">🚨 El Random Forest Arrasa:</strong> Hemos superado a la Regresión Logística
+        (58.24%) logrando capturar <strong style="color:var(--gd)">63.74% de todos los goles netos (Recall)</strong>
+        mediante árboles no-lineales, y con el F1-Score y ROC-AUC (73.70%) abrumadoramente superior. ¡El bosque entendió
+        a la perfección la trigonometría del tiro y el equipo!
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ XG PREDICTOR ══════════ -->
+  <div id="screen-xg-predictor" class="section-screen">
+    <div class="section-header">
+      <h1>04 ▶ XG PREDICTOR ⚡</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+    <div class="xg-full-layout">
+      <div class="xg-left-panel">
+        <span class="xg-section-title">▶ CONFIGURA EL DISPARO</span>
+        <div>
+          <label class="xg-param-label">JUGADOR:</label>
+          <select class="pixel-select" id="xg-player-select" style="font-size:5px">
+            <option value="">-- ELIGE JUGADOR --</option>
+          </select>
+        </div>
+        <div>
+          <label class="xg-param-label">DISTANCIA AL ARCO:</label>
+          <input type="range" id="shot-distance" min="5" max="35" value="16"
+            style="width:100%;accent-color:var(--lm);margin-bottom:3px">
+          <span id="dist-val" class="dist-display">16m</span>
+        </div>
+        <div>
+          <label class="xg-param-label">TIPO DE DISPARO:</label>
+          <select id="shot-type" class="pixel-select">
+            <option value="normal">⚽ Normal</option>
+            <option value="penalty">🎯 Penal (+48%)</option>
+            <option value="header">🥴 Cabezazo (−12%)</option>
+            <option value="bigchance">⚡ Big Chance (+28%)</option>
+            <option value="volley">💨 Volea (+5%)</option>
+            <option value="fastbreak">🚀 Contraataque (+8%)</option>
+          </select>
+        </div>
+        <button class="predict-xg-btn" id="predict-xg-btn">⚡ PREDICT SHOT!</button>
+        <div id="player-info-mini"
+          style="background:rgba(4,4,20,0.9);backdrop-filter:blur(8px);border:2px solid var(--cy);box-shadow:0 0 10px rgba(0,170,204,0.3);padding:12px;display:none">
+          <div style="font-size:5px;color:var(--cy);line-height:2.5" id="player-mini-stats"></div>
+        </div>
+      </div>
+
+      <div class="xg-right-panel">
+
+        <!-- Flip card -->
+        <div class="flip-card-container">
+          <div class="flip-card" id="player-flip-card">
+
+            <!-- FRONT: sprite jarras + datos básicos -->
+            <div class="flip-face flip-front"
+              style="padding: 20px; display: flex; flex-direction: column; align-items: center;">
+              <!-- ID Badge at the very top -->
+              <div class="card-position-badge" id="card-pos"
+                style="font-size: 14px; padding: 6px 18px; position: relative; margin-top: 0px;">POSITION</div>
+
+              <!-- Centered Content Wrapper (Shifted 40px down) -->
+              <div
+                style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; gap: 1px; margin-top: 100px;">
+                <div class="card-sprite-front">
+                  <div class="sprite-jugador pose-jarras" id="card-sprite-front"
+                    style="transform: scale(1.8); transform-origin: center bottom;"></div>
+                </div>
+                <div class="card-name" id="card-player-name" style="font-size: 16px; margin-top: -10px;">SELECT PLAYER
+                </div>
+                <div class="card-team-label" id="card-team-label" style="font-size: 12px; color: var(--cy);">—</div>
+                <img id="card-team-logo"
+                  style="height: 65px; margin-top: 5px; opacity: 0; transition: opacity 0.3s; image-rendering: auto;"
+                  src="" alt="" />
+              </div>
+
+              <!-- Hint at the bottom -->
+              <div class="card-hint" style="margin-top: 10px; margin-bottom: 5px;">▶ CLICK TO FLIP ◀</div>
+            </div>
+
+            <!-- BACK: stats en top, sprite+canvas en bottom -->
+            <div class="flip-face flip-back">
+              <!-- TOP 50%: nombre del jugador + stats -->
+              <div class="back-top-half">
+                <div class="back-name" id="back-player-name">PLAYER</div>
+                <div class="stat-line"><span>EQUIPO</span><span class="val" id="back-team">—</span></div>
+                <div class="stat-line"><span>POSICIÓN</span><span class="val" id="back-pos">—</span></div>
+                <div class="stat-line"><span>GOLES</span><span class="val" id="back-goals">—</span></div>
+                <div class="stat-line"><span>MINUTOS</span><span class="val" id="back-mins">—</span></div>
+                <div class="stat-line"><span>DIST. PROM.</span><span class="val" id="back-dist">—m</span></div>
+              </div>
+              <!-- BOTTOM 50%: sprite patear (izq) + circular progress (der) -->
+              <div class="back-bottom-half">
+                <div class="back-sprite-left">
+                  <div class="sprite-jugador pose-jarras" id="card-sprite-back"></div>
+                  <span class="back-sprite-label">xG SHOOTER</span>
+                </div>
+                <div class="circular-progress-container">
+                  <span class="cp-label">PROB. DE GOL — xG MODEL</span>
+                  <canvas id="xg-canvas" width="140" height="140"></canvas>
+                  <span class="cp-value" id="cp-value" style="font-size:24px; text-shadow: 2px 2px 0 #000;">—%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="xg-conclusion"
+          style="margin-top: 15px; font-size: 10px; color: var(--cy); text-align: center; border: 2px solid var(--cy); padding: 8px; width: 100%; max-width: 380px; box-shadow: 0 0 12px rgba(0,170,204,0.3); background: rgba(4,4,20,0.9); backdrop-filter:blur(6px);">
+          --</div>
+        <p style="font-size:6px;color:#555;margin-top:14px;text-align:center">▶ AJUSTA PARÁMETROS Y PULSA PREDICT ◀</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MATCH MODEL ══════════ -->
+  <div id="screen-match-model" class="section-screen">
+    <div class="section-header">
+      <h1>05 ▶ MATCH MODEL ANALYSIS</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+    <div class="section-content" style="padding-bottom: 50px;">
+      <div class="notepad-title"
+        style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">7.
+        Modelo 2 (Match Predictor): Feature Engineering Innovador</div>
+      <div style="font-size:clamp(7px, 1.3vw, 10px); color:var(--wh); margin-bottom: 20px; line-height: 1.6;">
+        Si el Modelo 1 midió milímetros, el Modelo 2 trata de cazar la inmensa incertidumbre de predecir a quién le
+        levantarán el brazo en 90 minutos usando un Historial Dinámico y nuestros datos 25/26.<br><br>
+        Nuevas <strong style="color:var(--cy)">variables maestras innovadoras</strong>:
+      </div>
+
+      <div style="display: flex; gap: 15px; margin-bottom: 40px; flex-wrap: wrap;">
+        <div
+          style="flex: 1; min-width: 200px; border: 2px solid var(--gd); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: var(--gd); font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            1. tactical_dominance</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">Creamos un Índice Compuesto uniendo Puntos
+            Esperados (Home xPts) + ELO normalizado vs Visitante.</div>
+        </div>
+        <div
+          style="flex: 1; min-width: 200px; border: 2px solid var(--cy); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: var(--cy); font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            2. btts_factor</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">Promediamos los históricos de probabilidad
+            Both Teams to Score % midiendo el nivel de "Caos Total".</div>
+        </div>
+        <div
+          style="flex: 1; min-width: 200px; border: 2px solid var(--red); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: #ff3344; font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            3. elo_diff_raw</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">La diferencia absoluta en Rating ELO
+            matemático y jerárquico.</div>
+        </div>
+      </div>
+
+      <div class="notepad-title"
+        style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">8.
+        Proceso y Baseline del Modelo 2</div>
+      <div style="font-size:clamp(7px, 1.3vw, 10px); color:var(--wh); margin-bottom: 10px; line-height: 1.6;">
+        <strong style="color:var(--gd); font-size:clamp(8px, 1.4vw, 11px);">Fase 1: El Oráculo Numérico (Regresión
+          Lineal sobre Goles Totales)</strong><br>
+        Diseñamos un esqueleto continuo para predecir si el juego acabará con lluvia de festejos.
+      </div>
+
+      <div style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; align-items: flex-start;">
+        <div style="flex: 1; min-width: 300px;">
+          <table class="pixel-table" style="width: 100%; font-size: clamp(8px, 1.4vw, 11px);">
+            <thead>
+              <tr>
+                <th>Métrica</th>
+                <th>Valor</th>
+                <th>Significado / Contexto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>RMSE</td>
+                <td>1.5869</td>
+                <td>Fallamos por 1.58 goles (castiga severamente errores).</td>
+              </tr>
+              <tr>
+                <td>MAE</td>
+                <td>1.1534</td>
+                <td>En promedio, el modelo adivina a 1.15 goles del marcador oficial de la jornada.</td>
+              </tr>
+              <tr>
+                <td>MSE</td>
+                <td>2.5183</td>
+                <td>La base bruta que alimenta al RMSE, usada para afinación del algoritmo.</td>
+              </tr>
+              <tr style="color: #ff3344; background: rgba(255,0,0,0.1);">
+                <td><strong>R2</strong></td>
+                <td><strong>0.0027</strong></td>
+                <td><strong>LA FALACIA LINEAL:</strong> Rendimiento marginal y cercano a cero; prueba técnica de que el
+                  fútbol NO es lineal. Útil solo para tendencias <i>Over/Under 2.5</i>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+        <div
+          style="flex: 1; min-width: 300px; border: 2px solid #00ff00; padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: #00ff00; font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            🔝 Mayor Aporte Positivo</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);"><code>tactical_dominance</code> (+0.199).
+            Cada nivel de dominio de xPts frente al rival inyectaba matemáticamente picos en la red.</div>
+        </div>
+        <div
+          style="flex: 1; min-width: 300px; border: 2px solid var(--red); padding: 15px; border-radius: 5px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.5);">
+          <div
+            style="color: #ff3344; font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            📉 Mayor Peso Negativo (Descuento)</div>
+          <div style="font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);"><code>h_roll</code> (-0.167). Extrañamente,
+            las defensas visitantes jugaron tan precavidas que secaron matemáticamente los contadores goleadores cuando
+            el local venía en racha rodante agresiva.</div>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-bottom: 40px;">
+        <img src="graphs/m2_linear_regression.png" alt="Regresión Lineal"
+          style="max-width:100%; border:4px solid var(--cy); box-shadow:4px 4px 0 #000;">
+      </div>
+
+      <div style="font-size:clamp(7px, 1.3vw, 10px); color:var(--wh); margin-bottom: 10px; line-height: 1.6;">
+        <strong style="color:var(--gd); font-size:clamp(8px, 1.4vw, 11px);">Fase 2: Predictor Binario (Regresión
+          Logística L1 - GridSearchCV)</strong><br>
+        El motor central usa nuestra poderosa Logística iterada sintéticamente mediante GridSearchCV (CV=5), midiendo su
+        temple directamente contra el coloso masivo corporativo comercial.
+      </div>
+
+      <div style="display: flex; gap: 20px; margin-bottom: 40px; flex-wrap: wrap; align-items: flex-start;">
+        <div style="flex: 2; min-width: 300px;">
+          <div style="overflow-x:auto;">
+            <table class="pixel-table" style="width: 100%; font-size: clamp(8px, 1.4vw, 11px);">
+              <thead>
+                <tr>
+                  <th>Métrica</th>
+                  <th>Valor M2 (GridSearch)</th>
+                  <th>Contexto Comercial</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="color: var(--gd); background: rgba(255,215,0,0.1);">
+                  <td><strong>Accuracy (Precisión)</strong></td>
+                  <td><strong>61.02%</strong></td>
+                  <td><strong>VITAL:</strong> Destroza el Benchmark de 49%. Acertamos el desenlace &gt;61% de las veces.
+                  </td>
+                </tr>
+                <tr style="color: var(--gd); background: rgba(255,215,0,0.1);">
+                  <td><strong>Precision</strong></td>
+                  <td><strong>57.89%</strong></td>
+                  <td><strong>VITAL:</strong> Cuando arriesgamos al Local, casi el 58% es ganancia real para el
+                    bolsillo.</td>
+                </tr>
+                <tr>
+                  <td>Recall</td>
+                  <td>42.31%</td>
+                  <td>Aumento sustancial en detección de victorias gracias al CV=5.</td>
+                </tr>
+                <tr>
+                  <td>F1-Score / ROC-AUC</td>
+                  <td>48.89% / 74.01%</td>
+                  <td><strong>ROC-AUC 74.01%:</strong> Extraordinaria certeza extraída por el GridSearchCV.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div style="flex: 1; min-width: 250px;">
+          <div
+            style="color: var(--gd); font-weight: bold; font-size: clamp(9px, 1.5vw, 12px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">
+            Matriz de Confusión:</div>
+          <div style="overflow-x:auto;">
+            <table class="pixel-table" style="width: 100%; font-size: clamp(8px, 1.4vw, 11px);">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Computadora No Apuesta</th>
+                  <th>Computadora Gana Local</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--cy)">Huésped Puntea Realidad</strong></td>
+                  <td>25</td>
+                  <td><span style="color:var(--red)">8 (Pérdida)</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--cy)">Local Gana Realidad</strong></td>
+                  <td>15</td>
+                  <td><strong style="color:var(--gd)">11 (Apuesta Ganada)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="notepad-title"
+        style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); margin-bottom: 10px; text-shadow: 2px 2px 0 #000;">9.
+        Confrontación a Muerte: LogReg (GS) vs Arquitecturas M2</div>
+
+      <div style="overflow-x:auto;">
+        <table class="pixel-table" style="width: 100%; font-size: clamp(8px, 1.4vw, 11px); margin-bottom: 20px;">
+          <thead>
+            <tr>
+              <th>Arquitectura</th>
+              <th style="color: var(--gd);">Accuracy 🔥</th>
+              <th style="color: var(--gd);">Precision 🔥</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>LogReg (GridSearchCV)</td>
+              <td>61.02%</td>
+              <td>57.89%</td>
+              <td>42.31%</td>
+              <td>48.89%</td>
+            </tr>
+            <tr class="champion" style="border: 2px solid var(--gd); background: rgba(255,215,0,0.1);">
+              <td style="color: var(--gd); font-weight: bold;">👑 Random Forest</td>
+              <td style="color: var(--gd); font-weight: bold;">67.80%</td>
+              <td style="color: var(--gd); font-weight: bold;">70.59%</td>
+              <td style="color: var(--gd);">46.15%</td>
+              <td style="color: var(--gd);">55.81%</td>
+            </tr>
+            <tr>
+              <td>XGBoost</td>
+              <td>57.63%</td>
+              <td>52.94%</td>
+              <td>34.62%</td>
+              <td>41.86%</td>
+            </tr>
+            <tr>
+              <td>SVM</td>
+              <td>57.63%</td>
+              <td>100.0%</td>
+              <td>3.85%</td>
+              <td>7.41%</td>
+            </tr>
+            <tr>
+              <td>Neural Net</td>
+              <td>54.24%</td>
+              <td>48.57%</td>
+              <td>65.38%</td>
+              <td>55.74%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        style="border-left: 4px solid var(--gd); padding-left: 15px; padding-top: 10px; padding-bottom: 10px; background: rgba(255,215,0,0.1); font-size: clamp(7px, 1.3vw, 10px); color: var(--wh);">
+        <strong style="color: var(--gd);">🚨 El Bosque Aleatorio Mágico Arrasa:</strong> Aunque la iteración Logística
+        fue sólida, el <strong>Random Forest</strong> demostró ser un coloso imbatible al procesar el partido en su
+        totalidad. Con un <strong style="color:var(--wh)">67.80% de Accuracy y 70.59% de Precisión</strong> financiera,
+        los árboles de decisión probaron tener mayor capacidad para entender las no-linealidades tácticas a lo largo de
+        los 90 minutos de juego, ganándole orgánicamente al algoritmo de la casa de apuestas.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MATCH PREDICTOR ══════════ -->
+  <div id="screen-match-predictor" class="section-screen"
+    style="background: linear-gradient(rgba(4, 4, 15, 0.7), rgba(0, 0, 0, 0.9)), url('./assets/Cancha16.jpg') center/cover fixed;">
+    <div class="section-header">
+      <h1 class="neon-text-cy" style="color:var(--cy);">06 ▶ MATCH PREDICTOR — LIVE ENGINE</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+
+    <!-- Confetti Container -->
+    <div id="confetti-container"
+      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 1000; display: none;">
+    </div>
+
+    <div class="section-content" style="padding-bottom: 50px;">
+      <div class="match-predictor-arena"
+        style="background:rgba(0,0,0,0.85); border:4px solid var(--gd); padding: 20px; text-align: center; position: relative;">
+
+        <!-- Big Match animation text -->
+        <div id="match-anim-text"
+          style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; font-family: 'Press Start 2P', monospace; font-size: clamp(20px, 5vw, 50px); color: var(--gd); text-shadow: 4px 4px 0 #000, 0 0 20px var(--gd); white-space: nowrap;">
+          ⚽ ¡ MATCH ! ⚽</div>
+
+        <div class="match-vs-layout"
+          style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+          <!-- Home Team -->
+          <div class="team-card" style="flex:1; display:flex; flex-direction:column; align-items:center;">
+            <img id="home-team-logo" src="" alt="Local Logo"
+              style="width:100px; height:100px; object-fit:contain; margin-bottom:10px; display:none;">
+            <div class="team-name-display" id="home-team-name"
+              style="color:var(--cy); font-family: 'Press Start 2P', monospace; font-size:clamp(10px, 1.5vw, 16px); text-shadow:2px 2px 0 #000; margin-bottom:15px; min-height: 20px;">
+              LOCAL</div>
+            <select class="pixel-team-select" id="home-team-select" onchange="updateTeamPredictor('home')"
+              style="width: 100%; padding: 10px; font-family: 'Press Start 2P'; font-size: 10px; background: #000; color: #fff; border: 2px solid var(--cy); cursor:pointer;">
+              <option value="">-- ELIGE LOCAL --</option>
+            </select>
+          </div>
+
+          <div class="vs-center"
+            style="padding: 0 20px; font-size: clamp(20px, 4vw, 30px); color: var(--wh); text-shadow: 3px 3px 0 #000; margin-bottom: 40px; font-family: 'Press Start 2P', monospace;">
+            VS</div>
+
+          <!-- Away Team -->
+          <div class="team-card" style="flex:1; display:flex; flex-direction:column; align-items:center;">
+            <img id="away-team-logo" src="" alt="Visitante Logo"
+              style="width:100px; height:100px; object-fit:contain; margin-bottom:10px; display:none;">
+            <div class="team-name-display" id="away-team-name"
+              style="color:var(--red); font-family: 'Press Start 2P', monospace; font-size:clamp(10px, 1.5vw, 16px); text-shadow:2px 2px 0 #000; margin-bottom:15px; min-height: 20px;">
+              VISITANTE</div>
+            <select class="pixel-team-select" id="away-team-select" onchange="updateTeamPredictor('away')"
+              style="width: 100%; padding: 10px; font-family: 'Press Start 2P'; font-size: 10px; background: #000; color: #fff; border: 2px solid var(--red); cursor:pointer;">
+              <option value="" style="color:var(--red)">-- ELIGE VISITANTE --</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="predict-match-btn" id="btn-predict-match" onclick="predictMatchOutcome()"
+          style="width: 100%; font-family: 'Press Start 2P'; font-size: clamp(12px, 2vw, 18px); padding: 20px; background: var(--gd); color: #000; border: 4px solid #fff; cursor: pointer; transition: 0.3s; box-shadow: 4px 4px 0px #000;">⚽
+          PREDICT MATCH ⚽</button>
+
+        <!-- Prediction Result Box (Hidden by default) -->
+        <div id="match-prediction-box"
+          style="display: none; margin-top: 30px; padding: 20px; border: 2px dashed var(--wh); background: rgba(0,0,0,0.8);">
+          <div
+            style="font-size: 12px; color: var(--gd); margin-bottom: 20px; font-family: 'Press Start 2P', monospace;">
+            PROBABILIDAD LOGREG L2</div>
+
+          <div
+            style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 10px; color: var(--wh);">
+            <strong id="prob-home-label" style="color:var(--cy)">GANA LOCAL: 0%</strong>
+            <strong id="prob-away-label" style="color:var(--red)">EMPATA/VISITA: 0%</strong>
+          </div>
+
+          <div
+            style="width: 100%; height: 35px; background: #111; border: 2px solid #fff; display: flex; margin-bottom: 25px;">
+            <div id="bar-home"
+              style="width: 0%; height: 100%; background: var(--cy); transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); border-right: 2px solid #000;">
+            </div>
+            <div id="bar-away"
+              style="width: 100%; height: 100%; background: var(--red); transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);">
+            </div>
+          </div>
+
+          <div
+            style="font-size: 10px; color: var(--wh); border-top: 1px dotted #555; padding-top: 15px; margin-bottom: 20px;">
+            ⚽ GOLES TOTALES ESPERADOS (LINREG): <span id="pred-goals-text"
+              style="color: #00ff00; font-weight: bold; font-size: 14px;">--</span>
+          </div>
+
+          <div id="match-verdict-box"
+            style="display: none; font-size: clamp(14px, 2vw, 20px); font-family: 'Press Start 2P', monospace; padding: 15px; border: 4px solid; margin-top: 10px; text-shadow: 2px 2px 0 #000;">
+            <!-- Content filled by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CLUSTERS ══════════ -->
+  <div id="screen-clusters" class="section-screen" style="background:#0a0a20">
+    <div class="section-header">
+      <h1>07 ▶ FORMATIONS & CLUSTERS</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+    <div class="section-content">
+
+      <!-- Cluster 1: Jugadores -->
+      <div class="pixel-card glass-panel" style="margin-bottom:40px; border-color:var(--cy);">
+        <h2 class="neon-text-cy" style="color:var(--cy)">◀ K-MEANS (k=4): SEGMENTACIÓN JUGADORES ▶</h2>
+        <div style="text-align:center; margin-bottom: 20px;">
+          <img src="graphs/cluster_players.png" alt="Cluster Jugadores"
+            style="max-width:100%; border:4px solid var(--cy); border-radius: 8px; box-shadow: 0 0 15px rgba(0, 170, 204, 0.3);">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:15px;">
+          <div
+            style="background:rgba(0,170,204,0.1); border-left:4px solid var(--cy); padding:15px; font-size:clamp(8px, 1.4vw, 11px); color:var(--wh);">
+            <strong style="color:var(--cy)">Clusters Descifrados:</strong> Empleamos un algoritmo
+            <strong>K-Means</strong> (No Supervisado) alimentándolo con la `Posición Media en Campo X` de cada jugador y
+            sus `Disparos Acumulados`. El modelo generó cuatro esferas perfectas. El Cluster situado en el extremo
+            superior derecho (Alta X, Altos tiros) agrupa a los predadores de área clásicos. Mientras tanto, en los
+            niveles de `X &lt; 30` caen lógicamente los zagueros que pasan su vida defendiendo su línea e intersectando
+            balones de transición.
+          </div>
+          <div
+            style="background:rgba(232,184,0,0.1); border-left:4px solid var(--gd); padding:15px; font-size:clamp(8px, 1.4vw, 11px); color:var(--wh);">
+            <strong style="color:var(--gd)">💡 Gran Insight Jugadores:</strong> Un club cazatalentos buscará
+            obsesivamente en el "Cluster Medio" (Jugadores en la zona central de la cancha pero con anomalías altas de
+            tiros generados). Estos representan creadores de juego (Playmakers) con mucha llegada de segunda línea que
+            usualmente cuestan una décima parte que los 9's estrellas, ¡Una ganga del sistema Moneyball!
+          </div>
+        </div>
+      </div>
+
+      <!-- Cluster 2: Equipos -->
+      <div class="pixel-card" style="margin-bottom:40px;">
+        <h2 style="color:var(--cy)">◀ K-MEANS (k=3): SEGMENTACIÓN EQUIPOS ▶</h2>
+        <div style="text-align:center; margin-bottom: 20px;">
+          <img src="graphs/cluster_teams.png" alt="Cluster Equipos"
+            style="max-width:100%; border:4px solid var(--cy); box-shadow:var(--shadow-lg);">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:15px;">
+          <div
+            style="background:rgba(0,170,204,0.1); border-left:4px solid var(--cy); padding:15px; font-size:clamp(8px, 1.4vw, 11px); color:var(--wh);">
+            <strong style="color:var(--cy)">Clusters Descifrados:</strong> Al enfrentar al `Club ELO Rating` (Prestigio
+            Histórico) frente a los `Puntos Esperados (xPts)` que han generado durante la presente liga, particionamos
+            estadísticamente a los 20 participantes de la liga en tres bloques indiscutibles (Rojo Élite, Azul Medio,
+            Blanco de Riesgo). Esto separa inmediatamente a la Aristocracia Europea de los recién ascendidos o
+            luchadores de media tabla.
+          </div>
+          <div
+            style="background:rgba(232,184,0,0.1); border-left:4px solid var(--gd); padding:15px; font-size:clamp(8px, 1.4vw, 11px); color:var(--wh);">
+            <strong style="color:var(--gd)">💡 Gran Insight Equipos:</strong> ¡Preste muchísima atención al equipo que
+            aparezca en el Cluster "ELO Alto pero xPts bajo"! Estos son denominados "Gigantes de Papel" (Equipos famosos
+            de trayectoria histórica millonaria, que están sufriendo secarrones tácticos horrorosos). Las plantillas de
+            estos Gigantes de papel colapsan por presión, lo cual los hace el objetivo primario de apuestas cruzadas en
+            su contra.
+          </div>
+        </div>
+      </div>
+
+      <!-- Cluster 3: Juegos -->
+      <div class="pixel-card" style="margin-bottom:20px;">
+        <h2 style="color:var(--cy)">◀ K-MEANS (k=3): SEGMENTACIÓN JUEGOS ▶</h2>
+        <div style="text-align:center; margin-bottom: 20px;">
+          <img src="graphs/cluster_matches.png" alt="Cluster Juegos"
+            style="max-width:100%; border:4px solid var(--cy); box-shadow:var(--shadow-lg);">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:15px;">
+          <div
+            style="background:rgba(0,170,204,0.1); border-left:4px solid var(--cy); padding:15px; font-size:clamp(8px, 1.4vw, 11px); color:var(--wh);">
+            <strong style="color:var(--cy)">Clusters Descifrados:</strong> K-Means descifró una interacción alucinante
+            mapeando el Índice Creado `Tactical Dominance` (La brutal superioridad táctica de un Club vs Otro) contra el
+            número real de Goles Totales que detonaron. Curiosamente, la IA dibujó clústeres no lineales que demuestran
+            que "Más domino táctico absoluto, NO significa más goles en la red general".
+          </div>
+          <div
+            style="background:rgba(232,184,0,0.1); border-left:4px solid var(--gd); padding:15px; font-size:clamp(8px, 1.4vw, 11px); color:var(--wh);">
+            <strong style="color:var(--gd)">💡 Gran Insight de los Juegos:</strong> El Clúster del cuadrante inferior
+            derecho es una advertencia de oro. Nos muestra partidos con un dominio neto altísimo por parte del Local...
+            ¡Pero con menos de 2 goles finales marcados! Esto prueba empíricamente que los equipos dominados optan por
+            un estilo de bloque bajo puro (Defensa Extrema) matando el espectáculo de goles frente a colosos
+            matemáticos. Si el modelo predice mucha asimetría táctica, apueste a <strong>Under 2.5 Goles</strong>.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <!-- ══════════ TV BROADCAST ══════════ -->
+  <div id="screen-conclusions" class="section-screen">
+    <div class="section-header">
+      <h1>08 ▶ TV BROADCAST 📺</h1>
+      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+    </div>
+    <div class="section-content">
+      <div class="tv-frame">
+        <div class="tv-top-bar">
+          <div class="tv-channel-bug">📺 SKY ML SPORTS</div>
+          <div class="tv-show-title">THE PREMIER PREDICTOR SHOW — SEASON FINALE</div>
+        </div>
+        <div class="tv-studio">
+          <!-- Presentador sprite on chair (CSS Grid + absolute positioning) -->
+          <div class="anchor-area">
+            <div class="presentador-speech-bubble">
+              ¡Qué tal familia futbolera! Si estás sintonizando y los números de atrás te parecen lenguaje alienígena,
+              no te preocupes, apaga la calculadora y ponte los guayos que aquí en tu noticiero de confianza te
+              traducimos qué carajos descubrió esta super-computadora sobre la mismísima y todopoderosa Premier League!
+            </div>
+            <div class="presentador"></div>
+            <div class="anchor-caption">DATA SCIENTIST</div>
+          </div>
+          <!-- News screen: CSS Grid forcing text into the TV screen rectangle -->
+          <div class="news-screen">
+            <div>
+              <div class="news-headline">🚨 1. LA GRAVEDAD FUNCIONA EN LA TIERRA</div>
+              <div class="news-text">El Teorema de Pitágoras delata que el xG decaerá por precipicio a 30 metros. A
+                construir juego hasta la zona de quema-ropa donde el Random Forest no miente.</div>
+            </div>
+            <div>
+              <div class="news-headline">⚡ 2. HUMILDAD ANTE UNA REGRESIÓN ESTADÍSTICA</div>
+              <div class="news-text">Al decidir quién se llevaba los 3 puntos apostando plata... El silbataje en frío de
+                la Regresión Logística L2 aplastó a Redes Neuronales. Simple is beautiful!</div>
+            </div>
+            <div>
+              <div class="news-headline">🔭 3. EL FOOTYSTATS TÁCTICO ES ORO EN POLVO</div>
+              <div class="news-text">Inyectar Puntos Esperados (xPts) y Forma base destrabó a colosos antes de saltar al
+                campo. La justicia empírica destruye los "milagros" deportivos.</div>
+            </div>
+            <div>
+              <div class="news-headline">⚽ 4. LA SOLEDAD DEL CAOS (BTTS)</div>
+              <div class="news-text">La Premier está plagada de pánico defensivo. Por mucho fútbol bonito, si no
+                perteneces al Clúster Élite, la táctica dictamina cerrarse atrás y agrupar.</div>
+            </div>
+          </div>
+        </div>
+        <div class="lower-third">
+          <div class="lt-bug">BREAKING</div>
+          <div class="lt-ticker-wrap">
+            <div class="lt-ticker">
+              <span>⚽ 1. LA GRAVEDAD SIGUE FUNCIONANDO EN LA TIERRA</span>
+              <span>🏆 2. HUMILDAD ANTE UNA REGRESIÓN CON CANAS</span>
+              <span>📊 3. EL FOOTYSTATS TÁCTICO ES ORO EN POLVO</span>
+              <span>🎯 4. LA SOLEDAD DEL CAOS (BTTS)</span>
+              <span>📺 TRANSMITIENDO DIRECTO DESDE EL LABORATORIO DE PREMIER LEAGUE 📺</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        style="border: 2px solid var(--cy); padding: 20px; border-radius: 8px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.8); margin-bottom: 30px; position: relative;">
+        <h2
+          style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); text-shadow: 2px 2px 0 #000; margin-top: 0; margin-bottom: 20px; border-bottom: 2px dashed var(--cy); padding-bottom: 10px;">
+          ◀ 🔬 VISIÓN DE LABORATORIO ▶
+        </h2>
+        <ul
+          style="font-size: clamp(8px, 1.4vw, 11px); line-height: 1.8; color: var(--wh); list-style-type: none; padding-left: 0;">
+          <li style="margin-bottom: 15px;">
+            <strong style="color:var(--gd);">[1] Rolling Averages Dinámicos Geométricos Computacionales:</strong>
+            Integrar en un API de video computer-vision los promedios de metros de adelantamiento de las defensas y la
+            densidad de presión sobre el balón. Este nivel espacial trituraría definitivamente los márgenes de ruido
+            estocástico del Match Predictor actual.
+          </li>
+          <li>
+            <strong style="color:var(--gd);">[2] Grafos Neuronales Espaciales (GNNs) para Redes de Pases:</strong>
+            Reconstruir el entramado del campo modelando el juego como un Grafo. Asignando nodos a jugadores y aristas
+            ponderadas a sus pases, una GNN descubriría topologías críticas y sub-estrategias de flujos de posesión,
+            revelando la resiliencia pura de un equipo ante el corte de su principal Hub.
+          </li>
+        </ul>
+      </div>
+
+      <button onclick="goToOutro()"
+        style="border: 4px inset var(--rd); background: #111; padding: 20px 30px; font-size: clamp(9px, 1.4vw, 12px); font-family: 'Press Start 2P', monospace; text-shadow: 2px 2px 0 #000; color: var(--wh); width: 100%; transition: all 0.3s; box-shadow: 6px 6px 0 var(--red); cursor: pointer; text-align: center;">
+        ¡ESO ES TODO DESDE NUESTRO LABORATORIO DE DATOS!<br><br>
+        <span style="color:var(--gd); font-size: 1.3em;">▶▶▶ REGRESAMOS A LOS ESTUDIOS CENTRALES ⚽</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ 5. OUTRO — Celebrar limpio ══════════ -->
+  <div id="screen-outro" class="screen">
+    <!-- Glow de fondo -->
+    <div class="outro-glow"></div>
+
+    <!--
+    Overlay de animaciones (position:absolute; inset:0; pointer-events:none).
+    Contiene el runner (desde arriba) y el par centrado al fondo.
+  -->
+    <div class="outro-runner-stage">
+
+      <!-- RUNNER: wrapper se mueve de top a center (bottom animation).
+         Centrado horizontalmente con left:50% + translateX(-50%).
+         El sprite hijo solo controla escala/opacidad + filmstrip. -->
+      <div class="outro-runner-wrap">
+        <div class="outro-runner-sprite"></div>
+      </div>
+
+      <!-- PAR INFERIOR: caida + celebrar, siempre en el centro-bajo de la pantalla.
+         Caida desliza desde arriba hacia abajo cuando el runner desaparece.
+         Celebrar siempre visible, mismos 120×218px. -->
+      <div class="outro-bottom-pair">
+        <div class="outro-caida-sprite"></div>
+        <div class="outro-celeb-sprite">
+          <div class="sprite-jugador anim-celebrar"></div>
+        </div>
+        <!-- Balón estático al lado del celebrar -->
+        <div class="outro-static-ball"></div>
+      </div>
+
+    </div>
+
+    <!-- Texto y botón al fondo (justify-content:flex-end en #screen-outro) -->
+    <p class="outro-message" style="position:relative;z-index:6">¡GRACIAS POR JUGAR!<br><br>EL MODELO HA HABLADO...<br>Y
+      BET365 TIEMBLA. 🤑</p>
+    <p class="outro-credits" style="position:relative;z-index:6">
+      PREMIER LEAGUE PREDICTOR 95 — ML CHAMPIONSHIP EDITION<br>
+      ─────────────────────────────────────────────────<br>
+      TALLER 2 — MACHINE LEARNING I — 2026<br>
+      UNIVERSIDAD EXTERNADO DE COLOMBIA
+    </p>
+    <button class="return-menu-btn" onclick="goToMenu()" style="position:relative;z-index:6">▶ INSERT COIN TO PLAY AGAIN
+      ◀</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       PLAYERS DATA (FROM JSON)
+    ═══════════════════════════════════════════════════════════ */
+    const PLAYERS_DATA = [
+      {
+        "name": "Gy\u00f6keres",
+        "team": "Arsenal",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 11,
+        "mins": 1888,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Saka",
+        "team": "Arsenal",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 6,
+        "mins": 1995,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Eze",
+        "team": "Arsenal",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 6,
+        "mins": 1494,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Trossard",
+        "team": "Arsenal",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1675,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Rogers",
+        "team": "Aston Villa",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 8,
+        "mins": 2677,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Watkins",
+        "team": "Aston Villa",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 8,
+        "mins": 2203,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Buend\u00eda Stati",
+        "team": "Aston Villa",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1440,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Malen",
+        "team": "Aston Villa",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 4,
+        "mins": 640,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Kroupi",
+        "team": "Bournemouth",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 8,
+        "mins": 1131,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "de Lima Barbosa",
+        "team": "Bournemouth",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 6,
+        "mins": 2103,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Tavernier",
+        "team": "Bournemouth",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 2032,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Adli",
+        "team": "Bournemouth",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 3,
+        "mins": 952,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Nascimento Rodrigues",
+        "team": "Brentford",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 18,
+        "mins": 2472,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Schade",
+        "team": "Brentford",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 7,
+        "mins": 2063,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Ouattara",
+        "team": "Brentford",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1613,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Lewis-Potter",
+        "team": "Brentford",
+        "badge": "\u26bd",
+        "pos": "DEF",
+        "goals": 3,
+        "mins": 1152,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Welbeck",
+        "team": "Brighton",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 10,
+        "mins": 1735,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "G\u00f3mez Amarilla",
+        "team": "Brighton",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1838,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "van Hecke",
+        "team": "Brighton",
+        "badge": "\u26bd",
+        "pos": "DEF",
+        "goals": 3,
+        "mins": 2490,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Ayari",
+        "team": "Brighton",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 3,
+        "mins": 1713,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Anthony",
+        "team": "Burnley",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 7,
+        "mins": 2018,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Flemming",
+        "team": "Burnley",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 7,
+        "mins": 1092,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Ugochukwu",
+        "team": "Burnley",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 3,
+        "mins": 1895,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Foster",
+        "team": "Burnley",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 3,
+        "mins": 1219,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Junqueira de Jesus",
+        "team": "Chelsea",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 14,
+        "mins": 2230,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Palmer",
+        "team": "Chelsea",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 9,
+        "mins": 1326,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Fern\u00e1ndez",
+        "team": "Chelsea",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 8,
+        "mins": 2487,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Lomba Neto",
+        "team": "Chelsea",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 2138,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Mateta",
+        "team": "Crystal Palace",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 8,
+        "mins": 1934,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Sarr",
+        "team": "Crystal Palace",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 7,
+        "mins": 1726,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Strand Larsen",
+        "team": "Crystal Palace",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 4,
+        "mins": 1865,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Mu\u00f1oz Mej\u00eda",
+        "team": "Crystal Palace",
+        "badge": "\u26bd",
+        "pos": "DEF",
+        "goals": 3,
+        "mins": 1779,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Dewsbury-Hall",
+        "team": "Everton",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 6,
+        "mins": 1918,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Barry",
+        "team": "Everton",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 6,
+        "mins": 1620,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Ndiaye",
+        "team": "Everton",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 2063,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Gomes Betuncal",
+        "team": "Everton",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 4,
+        "mins": 1115,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Wilson",
+        "team": "Fulham",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 9,
+        "mins": 2176,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Jim\u00e9nez Rodr\u00edguez",
+        "team": "Fulham",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 8,
+        "mins": 1964,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Iwobi",
+        "team": "Fulham",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 4,
+        "mins": 2042,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Chukwueze",
+        "team": "Fulham",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 3,
+        "mins": 771,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Calvert-Lewin",
+        "team": "Leeds",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 10,
+        "mins": 2023,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Nmecha",
+        "team": "Leeds",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 6,
+        "mins": 798,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Aaronson",
+        "team": "Leeds",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 4,
+        "mins": 1907,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Stach",
+        "team": "Leeds",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 4,
+        "mins": 2045,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Ekitik\u00e9",
+        "team": "Liverpool",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 11,
+        "mins": 1790,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Gakpo",
+        "team": "Liverpool",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 6,
+        "mins": 2054,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Szoboszlai",
+        "team": "Liverpool",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 2512,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Salah",
+        "team": "Liverpool",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1818,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Haaland",
+        "team": "Man City",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 22,
+        "mins": 2413,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Semenyo",
+        "team": "Man City",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 15,
+        "mins": 2590,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Foden",
+        "team": "Man City",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 7,
+        "mins": 1808,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Reijnders",
+        "team": "Man City",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1488,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Mbeumo",
+        "team": "Man Utd",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 9,
+        "mins": 2121,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Sesko",
+        "team": "Man Utd",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 9,
+        "mins": 1310,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Borges Fernandes",
+        "team": "Man Utd",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 7,
+        "mins": 2345,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Casimiro",
+        "team": "Man Utd",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 7,
+        "mins": 2054,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Guimar\u00e3es Rodriguez Moura",
+        "team": "Newcastle",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 9,
+        "mins": 2019,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Woltemade",
+        "team": "Newcastle",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 7,
+        "mins": 1596,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Gordon",
+        "team": "Newcastle",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1640,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Barnes",
+        "team": "Newcastle",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1573,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Gibbs-White",
+        "team": "Nott'm Forest",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 8,
+        "mins": 2550,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Hudson-Odoi",
+        "team": "Nott'm Forest",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 3,
+        "mins": 1679,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Anderson",
+        "team": "Nott'm Forest",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 2,
+        "mins": 2683,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Maciel da Cruz",
+        "team": "Nott'm Forest",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 2,
+        "mins": 1724,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "de Andrade",
+        "team": "Spurs",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 9,
+        "mins": 1436,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "van de Ven",
+        "team": "Spurs",
+        "badge": "\u26bd",
+        "pos": "DEF",
+        "goals": 4,
+        "mins": 2366,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Romero",
+        "team": "Spurs",
+        "badge": "\u26bd",
+        "pos": "DEF",
+        "goals": 4,
+        "mins": 1710,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Lobo Alves Palhares Costa Palhinha Gon\u00e7alves",
+        "team": "Spurs",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 3,
+        "mins": 1774,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Brobbey",
+        "team": "Sunderland",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 5,
+        "mins": 1270,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Le F\u00e9e",
+        "team": "Sunderland",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 4,
+        "mins": 2295,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Isidor",
+        "team": "Sunderland",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 4,
+        "mins": 1056,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Talbi",
+        "team": "Sunderland",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 3,
+        "mins": 1230,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Bowen",
+        "team": "West Ham",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 8,
+        "mins": 2689,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Summerville",
+        "team": "West Ham",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 5,
+        "mins": 1856,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Wilson",
+        "team": "West Ham",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 5,
+        "mins": 992,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Sou\u010dek",
+        "team": "West Ham",
+        "badge": "\u26bd",
+        "pos": "MID",
+        "goals": 4,
+        "mins": 1506,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Martins Gomes",
+        "team": "Wolves",
+        "badge": "\u26bd",
+        "pos": "DEF",
+        "goals": 3,
+        "mins": 596,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Krejc\u00ed",
+        "team": "Wolves",
+        "badge": "\u26bd",
+        "pos": "DEF",
+        "goals": 2,
+        "mins": 1947,
+        "shots": 1.5,
+        "dist": 21.0,
+        "xgbase": 20
+      },
+      {
+        "name": "Arokodare",
+        "team": "Wolves",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 2,
+        "mins": 1215,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      },
+      {
+        "name": "Man\u00e9",
+        "team": "Wolves",
+        "badge": "\u26bd",
+        "pos": "FWD",
+        "goals": 2,
+        "mins": 1235,
+        "shots": 2.5,
+        "dist": 14.0,
+        "xgbase": 40
+      }
+    ];
+
+    /* ═══════════════════════════════════════════════════════════
+       DASHBOARD LOGIC
+    ═══════════════════════════════════════════════════════════ */
+    let currentScreen = 'start';
+    const SCREENS = {
+      start: 'screen-start', menu: 'screen-menu', intro: 'screen-intro',
+      eda: 'screen-eda', 'xg-model': 'screen-xg-model', 'xg-predictor': 'screen-xg-predictor',
+      'match-model': 'screen-match-model', 'match-predictor': 'screen-match-predictor',
+      clusters: 'screen-clusters', conclusions: 'screen-conclusions', outro: 'screen-outro'
+    };
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen,.section-screen').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+      });
+      const id = SCREENS[name];
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.display = 'flex';
+        el.classList.add('active');
+        currentScreen = name;
+        if (name === 'eda') initEdaCharts();
+        if (name === 'clusters') initClusterCharts();
+        if (name === 'menu') startMenuAnimation();
+      }
+    }
+
+    function ballTransition(target) {
+      const ov = document.getElementById('ball-transition');
+      const ball = document.getElementById('trans-ball');
+      const menuPlayer = document.getElementById('menu-player');
+
+      if (!ov || !ball) { showScreen(target); return; }
+
+      // Going FROM menu TO another section -> Kick ball forward
+      if (currentScreen === 'menu' && target !== 'menu') {
+        if (menuPlayer) {
+          menuPlayer.classList.remove('is-stopped');
+          menuPlayer.classList.add('is-kicking');
+        }
+
+        const menuBall = document.getElementById('menu-ball');
+        if (menuBall) menuBall.classList.remove('ready');
+
+        ov.style.opacity = '1';
+        ov.style.pointerEvents = 'all';
+        ball.style.transform = 'scale(1)';
+
+        // Wait for player kick animation, then zoom ball (slowed down)
+        setTimeout(() => {
+          ball.style.transition = 'transform 0.8s ease-in';
+          ball.style.transform = 'scale(30)';
+
+          setTimeout(() => {
+            showScreen(target);
+            ball.style.transition = 'none';
+            ball.style.transform = 'scale(0)';
+            if (menuPlayer) menuPlayer.className = '';
+
+            setTimeout(() => {
+              ov.style.opacity = '0';
+              ov.style.pointerEvents = 'none';
+            }, 300);
+          }, 850); // Matches the 0.8s transition + buffer
+        }, 150);
+      }
+      // Going FROM a section TO the menu -> Ball falls down from screen (slowed down to match player)
+      else if (target === 'menu') {
+        ov.style.opacity = '1';
+        ov.style.pointerEvents = 'all';
+        ball.style.transition = 'none';
+        ball.style.transform = 'scale(30)';
+
+        setTimeout(() => {
+          showScreen(target);
+
+          // Slowed down to 1.8s to sync with the 2s player run
+          ball.style.transition = 'transform 1.8s ease-out';
+          ball.style.transform = 'scale(0)';
+
+          if (menuPlayer) {
+            menuPlayer.className = '';
+            void menuPlayer.offsetWidth;
+            menuPlayer.classList.add('is-running');
+
+            const menuBall = document.getElementById('menu-ball');
+            if (menuBall) menuBall.classList.remove('ready');
+          }
+
+          setTimeout(() => {
+            ov.style.opacity = '0';
+            ov.style.pointerEvents = 'none';
+            if (menuPlayer) {
+              menuPlayer.classList.remove('is-running');
+              menuPlayer.classList.add('is-stopped');
+              const menuBall = document.getElementById('menu-ball');
+              if (menuBall) menuBall.classList.add('ready');
+            }
+          }, 2000);
+        }, 200);
+      }
+      // Other transitions fallback
+      else {
+        ov.style.opacity = '1';
+        ov.style.pointerEvents = 'all';
+        ball.style.transition = 'transform 0.6s ease-in';
+        ball.style.transform = 'scale(25)';
+        setTimeout(() => {
+          showScreen(target);
+          ball.style.transition = 'none';
+          ball.style.transform = 'scale(0)';
+          setTimeout(() => {
+            ov.style.opacity = '0';
+            ov.style.pointerEvents = 'none';
+          }, 300);
+        }, 650);
+      }
+    }
+
+    window.goToMenu = function () { ballTransition('menu'); };
+    window.startApp = function () { ballTransition('menu'); };
+    window.goToOutro = function () { ballTransition('outro'); };
+
+    function startMenuAnimation() {
+      // Handled entirely by ballTransition to sync with the falling ball properly
+    }
+
+    /* ─── EDA CHARTS ─── */
+    let edaCharts = [];
+    function initEdaCharts() {
+      if (edaCharts.length > 0) return;
+      const ctx = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        return el.getContext('2d');
+      };
+
+      if (typeof Chart === 'undefined') return;
+
+      Chart.defaults.color = '#e8e8e0';
+      Chart.defaults.font.family = "'Press Start 2P'";
+      Chart.defaults.font.size = 5;
+
+      const colors = { dk: '#080818', p: '#1a0040', cy: '#00aacc', lm: '#00ff88', rd: '#ff3366', gd: '#e8b800' };
+
+      const cfg = (type, data, color) => ({
+        type,
+        data: { labels: data.l, datasets: [{ data: data.d, backgroundColor: color, borderColor: color, fill: type === 'line' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.1)' } } } }
+      });
+
+      const ids = ['eda-1', 'eda-2', 'eda-3', 'eda-4', 'eda-5', 'eda-6', 'eda-7', 'eda-8', 'eda-9'];
+      ids.forEach((id, idx) => {
+        const c = ctx(id);
+        if (!c) return;
+        try {
+          if (idx === 0) edaCharts.push(new Chart(c, cfg('bar', { l: ['0', '1', '2', '3', '4+'], d: [18, 32, 25, 15, 10] }, colors.lm)));
+          if (idx === 1) edaCharts.push(new Chart(c, cfg('bar', { l: ['MCI', 'ARS', 'LIV', 'CHE', 'NEW'], d: [1400, 1340, 1380, 1280, 1260] }, colors.cy)));
+          if (idx === 2) edaCharts.push(new Chart(c, cfg('line', { l: [10, 20, 30, 40], d: [50, 15, 3, 1] }, colors.rd)));
+          if (idx === 3) edaCharts.push(new Chart(c, cfg('line', { l: [0, 30, 60, 90], d: [2, 10, 35, 55] }, colors.lm)));
+          if (idx === 4) edaCharts.push(new Chart(c, { type: 'scatter', data: { datasets: [{ data: [{ x: 1.5, y: 1.6 }, { x: 2.1, y: 2.3 }, { x: 0.9, y: 0.8 }], backgroundColor: colors.gd }] }, options: { scales: { x: { type: 'linear', position: 'bottom' } } } }));
+          if (idx === 5) edaCharts.push(new Chart(c, { type: 'scatter', data: { datasets: [{ data: [{ x: 2.5, y: 0.7 }, { x: 2.1, y: 0.9 }], backgroundColor: colors.lm }] }, options: { scales: { x: { type: 'linear', position: 'bottom' } } } }));
+          if (idx === 6) edaCharts.push(new Chart(c, cfg('line', { l: ['W1', 'W2', 'W3', 'W4', 'W5'], d: [1, 2, 2.5, 2.7, 3.0] }, colors.cy)));
+          if (idx === 7) edaCharts.push(new Chart(c, { type: 'doughnut', data: { labels: ['BTTS', 'Clean'], datasets: [{ data: [58, 42], backgroundColor: [colors.rd, colors.p] }] } }));
+          if (idx === 8) edaCharts.push(new Chart(c, cfg('line', { l: [0, 2, 4, 6, 8], d: [1, 1.5, 2.1, 2.5, 2.9] }, colors.gd)));
+        } catch (e) { console.error("Error init chart", id, e); }
+      });
+    }
+
+    /* ─── CLUSTERS ─── */
+    function initClusterCharts() {
+      const layer = document.getElementById('cluster-points-layer');
+      if (!layer || layer.children.length > 0) return;
+      for (let i = 0; i < 60; i++) {
+        let dot = document.createElement('div');
+        dot.style.position = 'absolute';
+        dot.style.width = '3px'; dot.style.height = '3px'; dot.style.borderRadius = '50%';
+        dot.style.left = (Math.random() * 90 + 5) + '%';
+        dot.style.top = (Math.random() * 90 + 5) + '%';
+        let c = ['#00ff88', '#00aacc', '#ff3366', '#e8b800'];
+        dot.style.background = c[Math.floor(Math.random() * 4)];
+        dot.style.boxShadow = '0 0 5px ' + dot.style.background;
+        layer.appendChild(dot);
+      }
+    }
+
+    const playerSel = document.getElementById('xg-player-select');
+    const acrMap = {
+      'Arsenal': 'ARS', 'Aston Villa': 'AVL', 'Brentford': 'BRE', 'Brighton': 'BHA', 'Bournemouth': 'BOU',
+      'Chelsea': 'CHE', 'Crystal Palace': 'CRY', 'Everton': 'EVE', 'Fulham': 'FUL', 'Ipswich': 'IPS',
+      'Leicester': 'LEI', 'Liverpool': 'LIV', 'Man City': 'MCI', 'Man Utd': 'MUN', 'Newcastle': 'NEW',
+      'Nott\'m Forest': 'NFO', 'Southampton': 'SOU', 'Spurs': 'TOT', 'West Ham': 'WHU', 'Wolves': 'WOL', 'Sunderland': 'SUN'
+    };
+
+    const TEAM_LOGO_MAP = {
+      'Man City': 'Manchester City',
+      'Man Utd': 'Manchester United',
+      'Sunderland': 'Sunderland AFC',
+      'Nott\'m Forest': 'Nottingham Forest',
+      'Spurs': 'Tottenham Hotspur',
+      'Wolves': 'Wolverhampton Wanderers',
+      'Bournemouth': 'AFC Bournemouth',
+      'Brighton': 'Brighton & Hove Albion',
+      'Leeds United': 'Leeds United',
+      'Newcastle': 'Newcastle United',
+      'West Ham': 'West Ham United',
+      'Arsenal': 'Arsenal FC',
+      'Aston Villa': 'Aston Villa',
+      'Brentford': 'Brentford FC',
+      'Chelsea': 'Chelsea FC',
+      'Crystal Palace': 'Crystal Palace',
+      'Everton': 'Everton FC',
+      'Fulham': 'Fulham FC',
+      'Liverpool': 'Liverpool FC',
+      'Burnley': 'Burnley FC'
+    };
+
+    function getLogoUrl(team) {
+      const fileName = TEAM_LOGO_MAP[team] || team;
+      return `https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/${encodeURIComponent(fileName)}.png`;
+    }
+
+    function preloadLogos() {
+      Object.keys(TEAM_LOGO_MAP).forEach(team => {
+        const img = new Image();
+        img.src = getLogoUrl(team);
+      });
+    }
+    preloadLogos();
+
+    if (playerSel) {
+      PLAYERS_DATA.forEach(p => {
+        let opt = document.createElement('option');
+        opt.value = p.name;
+        opt.textContent = `${p.name} (${p.team})`;
+        playerSel.appendChild(opt);
+      });
+
+      playerSel.addEventListener('change', (e) => {
+        const name = e.target.value;
+        if (!name) return;
+        const p = PLAYERS_DATA.find(x => x.name === name);
+        if (!p) return;
+
+        const cpnFront = document.getElementById('card-player-name');
+        const ctlFront = document.getElementById('card-team-label');
+        const cpFront = document.getElementById('card-pos');
+        const clogoFront = document.getElementById('card-team-logo');
+
+        if (cpnFront) cpnFront.textContent = p.name;
+        if (ctlFront) ctlFront.textContent = p.team;
+        if (cpFront) cpFront.textContent = p.pos;
+        if (clogoFront) {
+          clogoFront.src = getLogoUrl(p.team);
+          clogoFront.style.opacity = '1';
+        }
+      });
+    }
+
+    const shotTypeEl = document.getElementById('shot-type');
+    const shotDistEl = document.getElementById('shot-distance');
+    const distValEl = document.getElementById('dist-val');
+
+    if (shotTypeEl && shotDistEl) {
+      shotTypeEl.addEventListener('change', (e) => {
+        if (e.target.value === 'penalty') {
+          shotDistEl.value = 11; // 11 meters ~ 12 yards
+          distValEl.textContent = '11m';
+          shotDistEl.disabled = true;
+          shotDistEl.style.opacity = '0.5';
+        } else {
+          shotDistEl.disabled = false;
+          shotDistEl.style.opacity = '1';
+        }
+      });
+      shotDistEl.addEventListener('input', (e) => {
+        distValEl.textContent = e.target.value + 'm';
+      });
+    }
+
+    const flipCard = document.getElementById('player-flip-card');
+    if (flipCard) flipCard.onclick = () => flipCard.classList.toggle('flipped');
+
+
+
+    const pBtn = document.getElementById('predict-xg-btn');
+    if (pBtn) {
+      pBtn.onclick = () => {
+        const name = playerSel.value;
+        if (!name) return;
+        const dist = parseInt(document.getElementById('shot-distance').value);
+        const type = document.getElementById('shot-type').value;
+        const p = PLAYERS_DATA.find(x => x.name === name);
+
+        let prob = p.xgbase * (18 / dist);
+        if (type === 'penalty') prob = 79;
+        if (type === 'header') prob *= 0.7;
+        if (type === 'bigchance') prob *= 1.4;
+        if (type === 'volley') prob *= 1.05;
+        if (type === 'fastbreak') prob *= 1.08;
+        prob = Math.min(99, Math.max(1, prob));
+
+        const cpnFront = document.getElementById('card-player-name');
+        const ctlFront = document.getElementById('card-team-label');
+        const cpFront = document.getElementById('card-pos');
+        const clogoFront = document.getElementById('card-team-logo');
+        if (cpnFront) cpnFront.textContent = p.name;
+        if (ctlFront) ctlFront.textContent = p.team;
+        if (cpFront) cpFront.textContent = p.pos;
+
+        if (clogoFront) {
+          clogoFront.src = getLogoUrl(p.team);
+          clogoFront.style.opacity = '1';
+        }
+
+        const bpnBack = document.getElementById('back-player-name');
+        const btBack = document.getElementById('back-team');
+        const bpBack = document.getElementById('back-pos');
+        const bgBack = document.getElementById('back-goals');
+        const bmBack = document.getElementById('back-mins');
+        const bdBack = document.getElementById('back-dist');
+        const cpvBack = document.getElementById('cp-value');
+
+        if (bpnBack) bpnBack.textContent = p.name;
+        if (btBack) btBack.textContent = p.team;
+        if (bpBack) bpBack.textContent = p.pos;
+        if (bgBack) bgBack.textContent = p.goals;
+        if (bmBack) bmBack.textContent = p.mins;
+        if (bdBack) bdBack.textContent = dist + 'm';
+        if (cpvBack) {
+          cpvBack.textContent = Math.round(prob) + '%';
+          cpvBack.style.color = getProgressColor(prob);
+        }
+
+        const conclusion = document.getElementById('xg-conclusion');
+        if (conclusion) {
+          if (prob >= 50) {
+            conclusion.textContent = "¡VEREDICTO: GOL INMINENTE! 🎯";
+            conclusion.style.borderColor = "#00ff88";
+            conclusion.style.color = "#00ff88";
+          } else if (prob >= 30) {
+            conclusion.textContent = "VEREDICTO: TIRO PELIGROSO ⚠";
+            conclusion.style.borderColor = "var(--gold)";
+            conclusion.style.color = "var(--gold)";
+          } else {
+            conclusion.textContent = "VEREDICTO: NO GOL ✖";
+            conclusion.style.borderColor = "var(--red)";
+            conclusion.style.color = "var(--red)";
+          }
+        }
+
+        drawCircularProgress(prob);
+        if (flipCard && !flipCard.classList.contains('flipped')) {
+          setTimeout(() => flipCard.classList.add('flipped'), 300);
+        }
+      };
+    }
+
+    function getProgressColor(val) {
+      if (val < 25) return '#ff3366'; // Red
+      if (val < 50) return '#e8b800'; // Yellow/Gold
+      if (val < 75) return '#a2ff00'; // Light Green
+      return '#00ff88'; // Vibrant Green
+    }
+
+    function interpolateColor(ratio) {
+      if (ratio <= 0.5) {
+        // Red (#ff3366 = 255, 51, 102) to Yellow/Gold (#e8b800 = 232, 184, 0)
+        const t = ratio * 2;
+        return `rgb(${Math.round(255 + t * (232 - 255))}, ${Math.round(51 + t * (184 - 51))}, ${Math.round(102 + t * -102)})`;
+      } else {
+        // Yellow/Gold (#e8b800 = 232, 184, 0) to Vibrant Green (#00ff88 = 0, 255, 136)
+        const t = (ratio - 0.5) * 2;
+        return `rgb(${Math.round(232 + t * -232)}, ${Math.round(184 + t * (255 - 184))}, ${Math.round(t * 136)})`;
+      }
+    }
+
+    function drawCircularProgress(val) {
+      const canvas = document.getElementById('xg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 140, 140);
+
+      const r = 55;
+      const segments = 15; // Number of quadrant-like blocks
+      const arcLength = (2 * Math.PI) / segments;
+      const gap = 0.08; // gap dimension
+
+      // We start from top (-PI/2) and draw clockwise
+      for (let i = 0; i < segments; i++) {
+        const startAngle = -Math.PI / 2 + (i * arcLength);
+        const endAngle = startAngle + arcLength - gap;
+
+        ctx.beginPath();
+        ctx.arc(70, 70, r, startAngle, endAngle);
+
+        const segmentProbability = ((i + 1) / segments) * 100;
+
+        // If segment falls into the probability, colorize it dynamically based on its position in the ring
+        if (segmentProbability <= Math.max(1, val + (100 / segments))) {
+          ctx.strokeStyle = interpolateColor(i / (segments - 1));
+        } else {
+          ctx.strokeStyle = '#222'; // Unlit block
+        }
+
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'butt';
+        ctx.stroke();
+      }
+    }
+
+    /* ─── MATCH PREDICTOR LOGICA Y ANIMACIONES ─── */
+    // Llenar los selects dinámicamente con las 20 llaves de TEAM_LOGO_MAP
+    function populateTeamSelects() {
+      const hSelect = document.getElementById('home-team-select');
+      const aSelect = document.getElementById('away-team-select');
+      if (!hSelect || !aSelect) return;
+
+      const teams = Object.keys(TEAM_LOGO_MAP).sort();
+      teams.forEach(team => {
+        const oh = document.createElement('option'); oh.value = team; oh.textContent = team;
+        const oa = document.createElement('option'); oa.value = team; oa.textContent = team;
+        hSelect.appendChild(oh);
+        aSelect.appendChild(oa);
+      });
+    }
+
+    // Se actualiza el Logo y Nombre visualmente al seleccionar equipo
+    window.updateTeamPredictor = function (side) {
+      const select = document.getElementById(`${side}-team-select`);
+      const logo = document.getElementById(`${side}-team-logo`);
+      const name = document.getElementById(`${side}-team-name`);
+      const teamVal = select.value;
+
+      if (teamVal) {
+        logo.src = getLogoUrl(teamVal);
+        logo.style.display = 'block';
+        name.textContent = teamVal.toUpperCase();
+      } else {
+        logo.style.display = 'none';
+        name.textContent = side === 'home' ? 'LOCAL' : 'VISITANTE';
+      }
+    };
+
+    function createConfetti() {
+      const container = document.getElementById('confetti-container');
+      container.style.display = 'block';
+      container.innerHTML = '';
+      const colors = ['#00ff88', '#00aacc', '#ff3366', '#e8b800', '#ffffff'];
+
+      for (let i = 0; i < 60; i++) {
+        const conf = document.createElement('div');
+        conf.style.position = 'absolute';
+        conf.style.width = Math.random() * 8 + 4 + 'px';
+        conf.style.height = Math.random() * 8 + 4 + 'px';
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.top = '-10%';
+        conf.style.left = Math.random() * 100 + '%';
+        conf.style.opacity = Math.random();
+        conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+        container.appendChild(conf);
+
+        const duration = Math.random() * 2 + 2;
+        const delay = Math.random() * 1;
+
+        conf.animate([
+          { transform: `translate3d(0,-10vh,0) rotate(0deg)`, opacity: 1 },
+          { transform: `translate3d(${Math.random() * 50 - 25}vw, 110vh, 0) rotate(${Math.random() * 520}deg)`, opacity: 0 }
+        ], {
+          duration: duration * 1000,
+          delay: delay * 1000,
+          easing: 'cubic-bezier(.37,0,.63,1)',
+          fill: 'forwards'
+        });
+      }
+
+      setTimeout(() => { container.style.display = 'none'; }, 4000);
+    }
+
+    // Efecto de parpadeo continuo para el anuncio "¡ MATCH !"
+    let animTextInterval;
+
+    window.predictMatchOutcome = function () {
+      const h = document.getElementById('home-team-select').value;
+      const a = document.getElementById('away-team-select').value;
+      if (!h || !a) { alert('Elige ambos equipos para simular.'); return; }
+      if (h === a) { alert('Elige equipos diferentes'); return; }
+
+      const btn = document.getElementById('btn-predict-match');
+      const box = document.getElementById('match-prediction-box');
+      const animText = document.getElementById('match-anim-text');
+
+      btn.style.opacity = '0.3';
+      btn.style.pointerEvents = 'none';
+      box.style.display = 'none';
+
+      // Mostrar animación "¡ MATCH !"
+      animText.style.display = 'block';
+      let toggle = false;
+      animTextInterval = setInterval(() => {
+        animText.style.color = toggle ? '#ffffff' : 'var(--gd)';
+        toggle = !toggle;
+      }, 150);
+
+      createConfetti();
+
+      // Esconder anuncio después de la caída de confeti y calcular/mostrar modelo
+      setTimeout(() => {
+        clearInterval(animTextInterval);
+        animText.style.display = 'none';
+
+        // --- SIMULACIÓN DEL MODELO LOGÍSTICO L2 & LINREG ---
+        // Generando una probabilidad contextual básica.
+        let prob = 50;
+        const elites = ['Man City', 'Arsenal', 'Liverpool', 'Chelsea'];
+        const mid = ['Spurs', 'Newcastle', 'Aston Villa', 'Man Utd', 'Brighton'];
+
+        if (elites.includes(h)) prob += 15;
+        if (elites.includes(a)) prob -= 15;
+        if (mid.includes(h)) prob += 5;
+        if (mid.includes(a)) prob -= 5;
+        // Factor Local:
+        prob += 10;
+
+        // Randomizar ligeramente estocástico
+        prob += (Math.random() * 12 - 6);
+        prob = Math.max(10, Math.min(90, prob)); // Límite 10%-90%
+
+        const probAway = 100 - prob;
+
+        // Linear reg proxy (goles)
+        let totalGoals = 1.5;
+        if (elites.includes(h) || elites.includes(a)) totalGoals += 1.2;
+        totalGoals += Math.random() * 1.5;
+
+        // Update DOM elements
+        document.getElementById('prob-home-label').textContent = `GANA LOCAL: ${prob.toFixed(1)}%`;
+        document.getElementById('prob-away-label').textContent = `EMPATA/VISITANTE: ${probAway.toFixed(1)}%`;
+
+        const bHome = document.getElementById('bar-home');
+        const bAway = document.getElementById('bar-away');
+        bHome.style.width = '0%';
+        bAway.style.width = '100%';
+
+        document.getElementById('pred-goals-text').textContent = totalGoals.toFixed(2);
+
+        const verdictBox = document.getElementById('match-verdict-box');
+        verdictBox.style.display = 'none';
+
+        box.style.display = 'block';
+
+        // Animar barras
+        setTimeout(() => {
+          bHome.style.width = prob + '%';
+          bAway.style.width = probAway + '%';
+        }, 100);
+
+        // Mostrar el Veredicto Final con colores Retro
+        setTimeout(() => {
+          verdictBox.style.display = 'block';
+          if (prob > 50) {
+            verdictBox.textContent = "¡GANA LOCAL! 🏠🔥";
+            verdictBox.style.borderColor = "var(--cy)";
+            verdictBox.style.color = "var(--cy)";
+            verdictBox.style.background = "rgba(0,170,204,0.1)";
+          } else {
+            verdictBox.textContent = "No gana local 🥶 (Visitante/Empate)";
+            verdictBox.style.borderColor = "var(--red)";
+            verdictBox.style.color = "var(--red)";
+            verdictBox.style.background = "rgba(204,0,34,0.1)";
+          }
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+        }, 1600);
+
+      }, 2500); // 2.5 seconds match flash screen
+    };
+
+    /* ─── INIT ─── */
+    populateTeamSelects();
+    document.addEventListener('keydown', (e) => {
+      if (currentScreen === 'start') window.startApp();
+    });
+    const sScr = document.getElementById('screen-start');
+    if (sScr) sScr.onclick = () => { if (currentScreen === 'start') window.startApp(); };
+
+    document.querySelectorAll('.menu-btn').forEach(b => {
+      b.onclick = () => ballTransition(b.dataset.target);
+    });
+
+    showScreen('start');
+  </script>
+</body>
+
+</html>
