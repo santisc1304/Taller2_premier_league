@@ -9,7 +9,7 @@
 
 ### URL DEL DASHBOARD:
 
-\[URL\_DEL\_DESPLIEGUE\_AQUI]
+https://taller2-premier-league-jawm.vercel.app
 
 \---
 
@@ -31,6 +31,6 @@ Este proyecto integra un ecosistema analítico de 16-bits para la Premier League
 Para replicar el análisis y los modelos:
 
 1. Instalar dependencias: `pip install -r requirements.txt`
-2. Ejecutar el script de generación de gráficas y modelos: `python master\_pipeline.py`
+2. Ejecutar el script de generación de gráficas y modelos: `python master\\\_pipeline.py`
 3. Los notebooks `.ipynb` contienen el proceso detallado de limpieza, EDA y entrenamiento experimental.
 
