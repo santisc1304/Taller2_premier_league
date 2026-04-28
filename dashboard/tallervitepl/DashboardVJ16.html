@@ -55,7 +55,7 @@
     select,
     a,
     .menu-btn {
-      cursor: url('./assets/cursor_guante_32.png') 16 16, auto !important;
+      cursor: url('/assets/cursor_guante_32.png') 16 16, auto !important;
     }
 
     html,
@@ -167,13 +167,13 @@
 
     /* ── POSE FRENTE — stático, mirando al usuario ── */
     .pose-frente {
-      background-image: url('./assets/jugador_frente.png');
+      background-image: url('/assets/jugador_frente.png');
       background-size: contain;
     }
 
     /* ── POSE JARRAS — estático, brazos en jarra ── */
     .pose-jarras {
-      background-image: url('./assets/jugador_jarras.png');
+      background-image: url('/assets/jugador_jarras.png');
       background-size: contain;
     }
 
@@ -205,7 +205,7 @@
     }
 
     .anim-patear {
-      background-image: url('./assets/anim_patear.png');
+      background-image: url('/assets/anim_patear.png');
       background-size: contain;
       animation: kick-impact 0.28s steps(4, end) forwards;
     }
@@ -226,7 +226,7 @@
     }
 
     .anim-correr {
-      background-image: url('./assets/anim_correr_espalda.png');
+      background-image: url('/assets/anim_correr_espalda.png');
       background-size: 300% auto;
       background-repeat: no-repeat;
       animation: run-espalda 0.45s steps(3, end) infinite;
@@ -246,7 +246,7 @@
     }
 
     .anim-celebrar {
-      background-image: url('./assets/anim_celebrar.png');
+      background-image: url('/assets/anim_celebrar.png');
       background-size: 300% auto;
       background-repeat: no-repeat;
       animation: run-celebrar 0.45s steps(3, end) infinite;
@@ -261,7 +261,7 @@
       position: relative;
       width: 80px;
       height: 100px;
-      background-image: url('./assets/presentador_estatico.png');
+      background-image: url('/assets/presentador_estatico.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center bottom;
@@ -332,7 +332,7 @@
       box-shadow: 4px 4px 0 #000;
       transform: scale(0);
       image-rendering: pixelated;
-      background-image: url('./assets/Balon16.png');
+      background-image: url('/assets/Balon16.png');
       background-size: cover;
       background-position: center;
     }
@@ -516,7 +516,7 @@
    1. START SCREEN — Estadio16.jpg full screen
 =================================================================== */
     #screen-start {
-      background-image: url('./assets/Estadio16.jpg');
+      background-image: url('/assets/Estadio16.jpg');
       background-size: cover;
       background-position: center;
       align-items: center;
@@ -602,7 +602,7 @@
     .menu-pitch-bg {
       position: absolute;
       inset: 0;
-      background-image: url('./assets/Cancha16.jpg');
+      background-image: url('/assets/Cancha16.jpg');
       background-size: cover;
       background-position: top center;
       image-rendering: pixelated;
@@ -613,7 +613,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(0, 20, 10, 0.4) 0%, rgba(5, 5, 20, 0.95) 100%);
+      background: radial-gradient(circle at center, rgba(0, 20, 10, 0.25) 0%, rgba(5, 5, 20, 0.8) 100%);
     }
 
     /* Left panel — Map grid */
@@ -759,11 +759,34 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 8px;
+      padding: 0;
+      /* Full image preview */
       /* Scanlines over screen */
       background-image: repeating-linear-gradient(0deg,
           transparent, transparent 2px,
           rgba(0, 0, 0, 0.22) 2px, rgba(0, 0, 0, 0.22) 4px);
+    }
+
+    .tv-preview-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 1;
+      image-rendering: pixelated;
+    }
+
+    .tv-preview-img.visible {
+      opacity: 0.6;
+    }
+
+    .tv-screen-content {
+      position: relative;
+      z-index: 2;
+      padding: 8px;
     }
 
     /* Balones orbitando en hover del menú — keyframes */
@@ -816,7 +839,7 @@
       position: absolute;
       width: 24px;
       height: 24px;
-      background-image: url('./assets/Balon16.png');
+      background-image: url('/assets/Balon16.png');
       background-size: cover;
       image-rendering: pixelated;
       pointer-events: none;
@@ -972,7 +995,7 @@
     }
 
     #menu-player.is-kicking .mps-frente .sprite-jugador {
-      background-image: url('./assets/anim_patear.png') !important;
+      background-image: url('/assets/anim_patear.png') !important;
       background-size: contain !important;
       animation: kick-impact 0.35s steps(4, end) forwards !important;
     }
@@ -982,8 +1005,8 @@
    - .ready → visible cuando llega al centro
    - .is-kicking → escala hasta cubrir pantalla */
     .menu-ball-img {
-      width: 28px;
-      height: 28px;
+      width: 36px;
+      height: 36px;
       image-rendering: pixelated;
       margin-top: -6px;
       /* a los pies del jugador */
@@ -1446,7 +1469,7 @@
       width: 100%;
       height: 100%;
       max-width: 140px;
-      background-image: url('./assets/anim_patear.png');
+      background-image: url('/assets/anim_patear.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center bottom;
@@ -1457,7 +1480,7 @@
 
     /* Overrides de clases anteriores que puedan interferir */
     .back-sprite-left .sprite-jugador.pose-jarras {
-      background-image: url('./assets/anim_patear.png') !important;
+      background-image: url('/assets/anim_patear.png') !important;
     }
 
     @keyframes kick-loop {
@@ -1842,6 +1865,34 @@
       max-width: 100%
     }
 
+    /* Missing classes for Clusters */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.05) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .neon-text-cy {
+      color: var(--cy);
+      text-shadow: 0 0 10px var(--cy), 0 0 20px var(--cy);
+    }
+
+    #cluster-points-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    #screen-clusters .section-content {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cy) #000;
+    }
+
+
     /* ===================================================================
    TV BROADCAST — Estudio_TV.jpg con CSS Grid para news overlay
 =================================================================== */
@@ -1886,7 +1937,7 @@
     .tv-studio {
       min-height: 340px;
       position: relative;
-      background-image: url('./assets/Estudio_TV.jpg');
+      background-image: url('/assets/Estudio_TV.jpg');
       background-size: cover;
       background-position: center;
       overflow: hidden;
@@ -1918,7 +1969,7 @@
     .presentador {
       width: 120px;
       height: 140px;
-      background-image: url('./assets/presentador_estatico.png');
+      background-image: url('/assets/presentador_estatico.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center bottom;
@@ -2120,7 +2171,7 @@
     .outro-celeb-sprite .sprite-jugador {
       width: 120px;
       height: 218px;
-      background-image: url('./assets/anim_celebrar.png') !important;
+      background-image: url('/assets/anim_celebrar.png') !important;
       background-size: 300% auto !important;
       background-repeat: no-repeat !important;
       animation: outro-celebrar 0.45s steps(3, end) infinite !important;
@@ -2145,7 +2196,7 @@
       align-self: flex-end;
       width: 40px;
       height: 40px;
-      background-image: url('./assets/Balon16.png');
+      background-image: url('/assets/Balon16.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center bottom;
@@ -2194,7 +2245,7 @@
       width: 120px;
       height: 218px;
       /* mismo tamaño que celebrar */
-      background-image: url('./assets/anim_correr_frente.png');
+      background-image: url('/assets/anim_correr_frente.png');
       background-size: 300% auto;
       background-repeat: no-repeat;
       image-rendering: pixelated;
@@ -2243,7 +2294,7 @@
     .outro-caida-sprite {
       width: 120px;
       height: 218px;
-      background-image: url('./assets/caida_frente.png');
+      background-image: url('/assets/caida_frente.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center bottom;
@@ -2374,6 +2425,7 @@
 
     #screen-intro.active {
       display: block;
+      z-index: 10;
     }
 
     /* ── HUD bar on top ── */
@@ -2458,7 +2510,7 @@
       left: 0;
       height: 100%;
       /* width set by JS to LEVEL_W px */
-      background-image: url('./assets/esc_estadio.png');
+      background-image: url('/assets/esc_estadio.png');
       background-size: auto 100%;
       background-repeat: repeat-x;
       image-rendering: pixelated;
@@ -2532,18 +2584,24 @@
     }
 
     /* ── Ball sprite ── */
-    #player-ball {
+    #player-ball,
+    #eda-ball,
+    #xgm-ball,
+    #mmm-ball,
+    #mcl-ball,
+    #mcn-ball,
+    #mpp-ball {
       position: absolute;
-      width: 28px;
-      height: 28px;
+      width: 36px;
+      height: 36px;
       bottom: 60px;
-      background-image: url('./assets/Balon16.png');
+      background-image: url('/assets/Balon16.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center bottom;
       image-rendering: pixelated;
       pointer-events: none;
-      z-index: 19;
+      z-index: 25;
       transition: transform 0.05s linear;
     }
 
@@ -2672,7 +2730,7 @@
       text-align: center;
       opacity: 0;
       transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 35;
+      z-index: 40;
       pointer-events: none;
     }
 
@@ -2844,7 +2902,7 @@
       top: 0;
       left: 0;
       height: 100%;
-      background-image: url('./assets/esc_vestuario.png');
+      background-image: url('/assets/esc_vestuario.png');
       background-size: auto 100%;
       background-repeat: repeat-x;
       image-rendering: pixelated;
@@ -2889,20 +2947,6 @@
       z-index: 20;
     }
 
-    #eda-ball {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      bottom: 60px;
-      background-image: url('./assets/Balon16.png');
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center bottom;
-      image-rendering: pixelated;
-      pointer-events: none;
-      z-index: 19;
-      transition: transform 0.05s linear;
-    }
 
     /* ── EDA text trigger cards (reuse .level-card styles) ── */
     .eda-card {
@@ -3015,7 +3059,7 @@
       text-align: center;
       opacity: 0;
       transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 35;
+      z-index: 40;
       pointer-events: none;
     }
 
@@ -3178,7 +3222,7 @@
       top: 0;
       left: 0;
       height: 100%;
-      background-image: url('./assets/esc_centreno.png');
+      background-image: url('/assets/esc_centreno.png');
       background-size: auto 100%;
       background-repeat: repeat-x;
       image-rendering: pixelated;
@@ -3201,7 +3245,7 @@
       left: 0;
       width: 100%;
       height: 62px;
-      background-image: url('./assets/Cancha16.png');
+      background-image: url('/assets/Cancha16.png');
       background-size: auto 62px;
       background-repeat: repeat-x;
       background-position: bottom left;
@@ -3222,10 +3266,10 @@
 
     #xgm-ball {
       position: absolute;
-      width: 28px;
-      height: 28px;
+      width: 36px;
+      height: 36px;
       bottom: 62px;
-      background-image: url('./assets/Balon16.png');
+      background-image: url('/assets/Balon16.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center bottom;
@@ -3401,7 +3445,7 @@
       text-align: center;
       opacity: 0;
       transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 35;
+      z-index: 40;
       pointer-events: none;
     }
 
@@ -3453,408 +3497,1127 @@
           transparent, transparent 3px,
           rgba(0, 0, 0, 0.07) 3px, rgba(0, 0, 0, 0.07) 4px);
     }
+
     /* ═══════════════════════════════════════════
        MMM LEVEL ENGINE — BANQUILLO
     ═══════════════════════════════════════════ */
-    #screen-match-model { background: #000; overflow: hidden; }
+    #screen-match-model {
+      background: #000;
+      overflow: hidden;
+    }
 
     #mmm-hud {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 50;
-      height: 44px; background: rgba(4,10,4,0.94);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: 44px;
+      background: rgba(4, 10, 4, 0.94);
       border-bottom: 3px solid #2ecc71;
-      display: flex; align-items: center; gap: 14px; padding: 0 18px;
-      box-shadow: 0 4px 10px rgba(46,204,113,0.25);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 18px;
+      box-shadow: 0 4px 10px rgba(46, 204, 113, 0.25);
     }
-    #mmm-hud .mmm-title { font-size: clamp(5px,1.1vw,8px); color: var(--wh); text-shadow: 0 0 8px #2ecc71; }
+
+    #mmm-hud .mmm-title {
+      font-size: clamp(5px, 1.1vw, 8px);
+      color: var(--wh);
+      text-shadow: 0 0 8px #2ecc71;
+    }
+
     #mmm-hud .mmm-bar-wrap {
-      flex: 1; margin: 0 20px; height: 10px; background: #111;
+      flex: 1;
+      margin: 0 20px;
+      height: 10px;
+      background: #111;
       border: 2px solid #2ecc71;
-      box-shadow: 0 0 6px rgba(46,204,113,0.4), inset 0 0 6px #000; overflow: hidden;
+      box-shadow: 0 0 6px rgba(46, 204, 113, 0.4), inset 0 0 6px #000;
+      overflow: hidden;
     }
+
     #mmm-bar {
-      height: 100%; width: 0%;
+      height: 100%;
+      width: 0%;
       background: linear-gradient(90deg, #2ecc71, #00ff88);
-      transition: width 0.15s linear; box-shadow: 0 0 6px #2ecc71;
+      transition: width 0.15s linear;
+      box-shadow: 0 0 6px #2ecc71;
     }
+
     #mmm-hud .mmm-back {
-      background: rgba(4,20,4,0.9); color: var(--wh);
-      font-family: 'Press Start 2P', monospace; font-size: 6px;
-      padding: 6px 10px; border: 2px solid #2ecc71; cursor: pointer;
-      box-shadow: 0 0 8px rgba(46,204,113,0.3); transition: all 0.2s;
+      background: rgba(4, 20, 4, 0.9);
+      color: var(--wh);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      padding: 6px 10px;
+      border: 2px solid #2ecc71;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.3);
+      transition: all 0.2s;
     }
-    #mmm-hud .mmm-back:hover { background: #2ecc71; color: #000; }
-    #mmm-hud .mmm-controls { font-size: 5px; color: #2ecc71; white-space: nowrap; }
+
+    #mmm-hud .mmm-back:hover {
+      background: #2ecc71;
+      color: #000;
+    }
+
+    #mmm-hud .mmm-controls {
+      font-size: 5px;
+      color: #2ecc71;
+      white-space: nowrap;
+    }
 
     #mmm-viewport {
-      position: absolute; top: 44px; left: 0; right: 0; bottom: 0; overflow: hidden;
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
     }
+
     #mmm-bg {
-      position: absolute; top: 0; left: 0; height: 100%;
-      background-image: url('./assets/esc_banquillo.png');
-      background-size: auto 100%; background-repeat: repeat-x;
-      image-rendering: pixelated; filter: brightness(0.5);
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background-image: url('/assets/esc_banquillo.png');
+      background-size: auto 100%;
+      background-repeat: repeat-x;
+      image-rendering: pixelated;
+      filter: brightness(0.5);
       will-change: transform;
     }
+
     #mmm-world {
-      position: absolute; top: 0; left: 0; height: 100%; will-change: transform;
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      will-change: transform;
     }
+
     .mmm-floor {
-      position: absolute; bottom: 0; left: 0;
-      width: 100%; height: 62px;
-      background-image: url('./assets/Cancha16.png');
-      background-size: auto 62px; background-repeat: repeat-x;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 62px;
+      background-image: url('/assets/Cancha16.png');
+      background-size: auto 62px;
+      background-repeat: repeat-x;
       background-position: bottom left;
       image-rendering: pixelated;
       border-top: 3px solid #2ecc71;
-      box-shadow: 0 -6px 18px rgba(46,204,113,0.25);
+      box-shadow: 0 -6px 18px rgba(46, 204, 113, 0.25);
       z-index: 10;
     }
+
     #mmm-canvas {
-      position: absolute; bottom: 62px;
-      image-rendering: pixelated; image-rendering: crisp-edges;
-      pointer-events: none; z-index: 20;
+      position: absolute;
+      bottom: 62px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+      z-index: 20;
     }
+
     #mmm-ball {
-      position: absolute; width: 28px; height: 28px; bottom: 62px;
-      background-image: url('./assets/Balon16.png');
-      background-size: contain; background-repeat: no-repeat;
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      bottom: 62px;
+      background-image: url('/assets/Balon16.png');
+      background-size: contain;
+      background-repeat: no-repeat;
       background-position: center bottom;
-      image-rendering: pixelated; pointer-events: none;
-      z-index: 19; transition: transform 0.05s linear;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 19;
+      transition: transform 0.05s linear;
     }
 
     /* ── Generic MMM card ── */
     .mmm-card {
-      position: absolute; top: 42%;
+      position: absolute;
+      top: 42%;
       transform: translateY(-50%) translateY(18px);
-      background: rgba(0,12,4,0.96); border: 3px solid #2ecc71;
-      box-shadow: 0 0 28px rgba(46,204,113,0.3), 5px 5px 0 #000;
+      background: rgba(0, 12, 4, 0.96);
+      border: 3px solid #2ecc71;
+      box-shadow: 0 0 28px rgba(46, 204, 113, 0.3), 5px 5px 0 #000;
       padding: 28px 34px;
-      opacity: 0; transition: opacity 0.5s ease, transform 0.5s ease;
-      pointer-events: none; z-index: 30; max-height: 82vh; overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+      z-index: 30;
+      max-height: 82vh;
+      overflow: hidden;
     }
+
     .mmm-card.visible {
-      opacity: 1; transform: translateY(-50%) translateY(0); pointer-events: auto;
+      opacity: 1;
+      transform: translateY(-50%) translateY(0);
+      pointer-events: auto;
     }
+
     .mmm-card-title {
-      font-size: clamp(8px,1.4vw,12px); color: #2ecc71;
-      text-shadow: 2px 2px 0 #000; margin-bottom: 14px;
-      border-bottom: 2px solid #2ecc71; padding-bottom: 8px;
+      font-size: clamp(8px, 1.4vw, 12px);
+      color: #2ecc71;
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2ecc71;
+      padding-bottom: 8px;
     }
+
     .mmm-card-body {
-      font-size: clamp(7px,1.1vw,10px); color: var(--wh); line-height: 2;
+      font-size: clamp(7px, 1.1vw, 10px);
+      color: var(--wh);
+      line-height: 2;
     }
 
     /* ── Layouts ── */
-    .mmm-vars-col { display: flex; flex-direction: column; gap: 14px; }
+    .mmm-vars-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
     .mmm-var-cell {
-      border: 2px solid; padding: 14px; background: rgba(0,0,0,0.5);
+      border: 2px solid;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.5);
     }
-    .mmm-var-cell .vname { font-size: clamp(8px,1.2vw,10px); font-weight: bold; margin-bottom: 6px; }
-    .mmm-var-cell .vdesc { font-size: clamp(7px,1vw,9px); color: var(--wh); line-height: 1.8; }
-    .mmm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
-    .mmm-coef-col { display: flex; flex-direction: column; gap: 12px; }
+
+    .mmm-var-cell .vname {
+      font-size: clamp(8px, 1.2vw, 10px);
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .mmm-var-cell .vdesc {
+      font-size: clamp(7px, 1vw, 9px);
+      color: var(--wh);
+      line-height: 1.8;
+    }
+
+    .mmm-grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .mmm-coef-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .mmm-sub {
-      border: 2px solid rgba(46,204,113,0.4); padding: 14px;
-      background: rgba(0,0,0,0.45);
+      border: 2px solid rgba(46, 204, 113, 0.4);
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.45);
     }
+
     .mmm-sub-title {
-      font-size: clamp(7px,1.1vw,10px); color: #2ecc71; margin-bottom: 8px; font-weight: bold;
+      font-size: clamp(7px, 1.1vw, 10px);
+      color: #2ecc71;
+      margin-bottom: 8px;
+      font-weight: bold;
     }
 
     /* ── Retro pixel table for MMM ── */
     .mmm-table {
-      width: 100%; border-collapse: collapse;
-      font-size: clamp(7px,1.1vw,10px); color: var(--wh);
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(7px, 1.1vw, 10px);
+      color: var(--wh);
     }
+
     .mmm-table th {
-      background: rgba(46,204,113,0.2); color: #2ecc71;
-      border: 1px solid #2ecc71; padding: 6px 10px;
+      background: rgba(46, 204, 113, 0.2);
+      color: #2ecc71;
+      border: 1px solid #2ecc71;
+      padding: 6px 10px;
       text-shadow: 1px 1px 0 #000;
     }
-    .mmm-table td { border: 1px solid rgba(46,204,113,0.3); padding: 6px 10px; }
-    .mmm-table tr:hover td { background: rgba(46,204,113,0.06); }
+
+    .mmm-table td {
+      border: 1px solid rgba(46, 204, 113, 0.3);
+      padding: 6px 10px;
+    }
+
+    .mmm-table tr:hover td {
+      background: rgba(46, 204, 113, 0.06);
+    }
+
     .mmm-table .winner-highlight td {
-      background: rgba(255,215,0,0.12); color: var(--gold); font-weight: bold;
+      background: rgba(255, 215, 0, 0.12);
+      color: var(--gold);
+      font-weight: bold;
       border-color: var(--gold);
     }
-    .mmm-table .winner-highlight td:first-child::before { content: "👑 "; }
+
+    .mmm-table .winner-highlight td:first-child::before {
+      content: "👑 ";
+    }
 
     /* ── Final card ── */
     #mmm-final-card {
-      position: absolute; top: 32%;
+      position: absolute;
+      top: 32%;
       transform: translateY(-50%) translateY(20px);
-      max-width: 720px; width: 82vw;
-      background: rgba(0,12,4,0.95);
+      max-width: 720px;
+      width: 82vw;
+      background: rgba(0, 12, 4, 0.95);
       border: 4px dashed #2ecc71;
-      box-shadow: 0 0 30px rgba(46,204,113,0.35), inset 0 0 20px #000;
-      padding: 28px 24px; text-align: center;
-      opacity: 0; transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 35; pointer-events: none;
+      box-shadow: 0 0 30px rgba(46, 204, 113, 0.35), inset 0 0 20px #000;
+      padding: 28px 24px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      z-index: 40;
+      pointer-events: none;
     }
+
     #mmm-final-card.visible {
-      opacity: 1; transform: translateY(-50%) translateY(0); pointer-events: auto;
+      opacity: 1;
+      transform: translateY(-50%) translateY(0);
+      pointer-events: auto;
     }
+
     #mmm-end-btns {
-      position: absolute; bottom: 380px;
-      display: flex; gap: 18px;
-      opacity: 0; transition: opacity 0.5s ease;
-      z-index: 40; pointer-events: none;
+      position: absolute;
+      bottom: 380px;
+      display: flex;
+      gap: 18px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 150;
+      pointer-events: none;
     }
-    #mmm-end-btns.visible { opacity: 1; pointer-events: auto; }
+
+    #mmm-end-btns.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     #mmm-scanlines {
-      position: absolute; inset: 0; z-index: 99; pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 99;
+      pointer-events: none;
       background: repeating-linear-gradient(0deg,
-        transparent, transparent 3px,
-        rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px);
+          transparent, transparent 3px,
+          rgba(0, 0, 0, 0.07) 3px, rgba(0, 0, 0, 0.07) 4px);
     }
+
+    /* ===================================================================
+   MCL LEVEL ENGINE — MUSEUM CLUSTERS
+=================================================================== */
+    #screen-clusters {
+      background: #050510;
+      overflow: hidden;
+    }
+
+    #mcl-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 0 20px;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    #mcl-hud .mcl-title {
+      font-size: 8px;
+      color: var(--gold);
+      text-shadow: 0 0 10px var(--gold);
+      white-space: nowrap;
+    }
+
+    #mcl-hud .mcl-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: #111;
+      border: 1px solid var(--gold);
+      overflow: hidden;
+      margin: 0 15px;
+    }
+
+    #mcl-hud .mcl-controls {
+      font-size: 6px;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    #mcl-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      transition: width 0.1s linear;
+    }
+
+    #mcl-viewport {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+    }
+
+    #mcl-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background-image: url('/assets/esc_museo.png');
+      background-size: auto 100%;
+      background-repeat: repeat-x;
+      image-rendering: pixelated;
+      filter: brightness(0.7) blur(0.5px);
+      will-change: transform;
+    }
+
+    #mcl-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .mcl-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50px;
+      background: #1a1a1a;
+      border-top: 4px solid var(--gold);
+      box-shadow: 0 -10px 30px rgba(218, 165, 32, 0.3);
+      z-index: 10;
+    }
+
+    #mcl-canvas {
+      position: absolute;
+      bottom: 50px;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    #mcl-ball {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      bottom: 50px;
+      background-image: url('/assets/Balon16.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 19;
+    }
+
+    /* Museum Plaque Card */
+    .mcl-card {
+      position: absolute;
+      top: 45%;
+      left: 0;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(0, 0, 0, 0.9);
+      border: 4px double #DAA520;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(218, 165, 32, 0.2);
+      padding: 30px;
+      opacity: 0;
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      z-index: 30;
+      width: 75vw;
+      max-width: 1000px;
+      display: flex;
+      flex-direction: row;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .mcl-card.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.15);
+      pointer-events: auto;
+    }
+
+    .mcl-card-left {
+      flex: 1;
+      text-align: center;
+    }
+
+    .mcl-card-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mcl-card img {
+      max-width: 100%;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 15px rgba(218, 165, 32, 0.3);
+    }
+
+    .mcl-card h2 {
+      color: var(--gold);
+      font-size: 12px;
+      margin-bottom: 15px;
+      text-align: center;
+      width: 100%;
+      border-bottom: 1px solid rgba(218, 165, 32, 0.4);
+      padding-bottom: 10px;
+    }
+
+    .mcl-insight-box {
+      background: rgba(218, 165, 32, 0.1);
+      border-left: 3px solid var(--gold);
+      padding: 12px;
+      font-size: 9px;
+      color: var(--wh);
+    }
+
+    .mcl-desc-box {
+      font-size: 9px;
+      color: #ccc;
+      line-height: 1.6;
+    }
+
+    #mcl-final-card {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      text-align: center;
+      width: 60%;
+      max-width: 700px;
+      opacity: 0;
+      transition: 0.8s all;
+      pointer-events: none;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.95);
+      border: 4px double var(--gold);
+      padding: 40px;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 1), 0 0 20px rgba(218, 165, 32, 0.4);
+    }
+
+    #mcl-final-card.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    #mcl-end-btns {
+      position: absolute;
+      bottom: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+      opacity: 0;
+      z-index: 50;
+      pointer-events: none;
+      transition: 0.5s opacity;
+    }
+
+    #mcl-end-btns.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mcl-back-btn {
+      background: #000;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      padding: 10px 20px;
+      font-family: 'Press Start 2P';
+      font-size: 8px;
+      cursor: pointer;
+    }
+
+    .mcl-back-btn:hover {
+      background: var(--gold);
+      color: #000;
+    }
+
+    /* ===================================================================
+   MCN LEVEL ENGINE — PRESS ROOM CONCLUSIONS
+=================================================================== */
+    #screen-conclusions {
+      background: #000;
+      overflow: hidden;
+    }
+
+    #mcn-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 0 20px;
+      border-bottom: 2px solid var(--red);
+    }
+
+    #mcn-hud .mcn-title {
+      font-size: 8px;
+      color: var(--red);
+      text-shadow: 0 0 10px var(--red);
+      white-space: nowrap;
+    }
+
+    #mcn-hud .mcn-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: #111;
+      border: 1px solid var(--red);
+      overflow: hidden;
+      margin: 0 15px;
+    }
+
+    #mcn-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+      transition: width 0.1s linear;
+    }
+
+    #mcn-viewport {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+    }
+
+    #mcn-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background-image: url('/assets/esc_prensa.png');
+      background-size: auto 100%;
+      background-repeat: repeat-x;
+      image-rendering: pixelated;
+      filter: brightness(0.6) grayscale(0.2);
+      will-change: transform;
+    }
+
+    #mcn-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .mcn-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: #1a0a0a;
+      border-top: 4px solid var(--red);
+      box-shadow: 0 -10px 30px rgba(255, 51, 102, 0.2);
+      z-index: 10;
+    }
+
+    #mcn-canvas {
+      position: absolute;
+      bottom: 60px;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    #mcn-ball {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      bottom: 60px;
+      background-image: url('/assets/Balon16.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 19;
+    }
+
+    /* Broadcast Overlay */
+    #mcn-broadcast-overlay {
+      position: absolute;
+      top: 45%;
+      left: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 50;
+      pointer-events: none;
+      width: 90vw;
+      max-width: 1200px;
+    }
+
+    #mcn-broadcast-overlay.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Recommendations Card */
+    .mcn-card {
+      position: absolute;
+      top: 45%;
+      left: 0;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(0, 0, 0, 0.95);
+      border: 3px solid var(--cy);
+      box-shadow: 4px 4px 0 #000, 0 0 20px rgba(0, 170, 204, 0.3);
+      padding: 30px;
+      opacity: 0;
+      transition: all 0.6s ease-out;
+      pointer-events: none;
+      z-index: 30;
+      width: 70vw;
+      max-width: 800px;
+    }
+
+    .mcn-card.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.1);
+      pointer-events: auto;
+    }
+
+    /* Final Card */
+    #mcn-final-card {
+      position: absolute;
+      top: 45%;
+      left: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+      text-align: center;
+      width: 65%;
+      max-width: 750px;
+      opacity: 0;
+      transition: 0.8s all;
+      pointer-events: none;
+      z-index: 40;
+      background: rgba(10, 0, 20, 0.98);
+      border: 4px dotted var(--red);
+      padding: 40px;
+      box-shadow: 0 0 50px #000, 5px 5px 0 var(--red);
+      animation: mcn-card-blink 0.8s infinite alternate;
+    }
+
+    @keyframes mcn-card-blink {
+      from {
+        border-color: var(--red);
+      }
+
+      to {
+        border-color: #fff;
+      }
+    }
+
+    #mcn-final-card.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    #mcn-end-btns {
+      position: absolute;
+      bottom: 22%;
+      left: 0;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+      opacity: 0;
+      z-index: 60;
+      pointer-events: none;
+      transition: 0.5s opacity;
+    }
+
+    #mcn-end-btns.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mcn-nav-btn {
+      background: #000;
+      color: var(--wh);
+      border: 3px solid var(--red);
+      padding: 12px 24px;
+      font-family: 'Press Start 2P';
+      font-size: 9px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+      transition: 0.2s all;
+    }
+
+    .mcn-nav-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #000;
+      background: var(--red);
+    }
+
+    .mcn-nav-btn.parpadeo {
+      animation: mcn-btn-blink 0.8s infinite alternate;
+    }
+
+    @keyframes mcn-btn-blink {
+      from {
+        border-color: var(--red);
+        box-shadow: 0 0 10px var(--red);
+      }
+
+      to {
+        border-color: #fff;
+        box-shadow: 0 0 20px #fff;
+      }
+    }
+
 
 
     /* ═══════════════════════════════════════════
        MPP LEVEL ENGINE — MATCH PREDICTOR
     ═══════════════════════════════════════════ */
-    #screen-match-predictor { background: #000; overflow: hidden; }
+    #screen-match-predictor {
+      background: #000;
+      overflow: hidden;
+    }
 
     #mpp-hud {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 50;
-      height: 44px; background: rgba(10,4,4,0.94);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: 44px;
+      background: rgba(10, 4, 4, 0.94);
       border-bottom: 3px solid var(--red);
-      display: flex; align-items: center; gap: 14px; padding: 0 18px;
-      box-shadow: 0 4px 10px rgba(255,0,68,0.25);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 18px;
+      box-shadow: 0 4px 10px rgba(255, 0, 68, 0.25);
     }
-    #mpp-hud .mpp-title { font-size: clamp(5px,1.1vw,8px); color: var(--wh); text-shadow: 0 0 8px var(--red); }
+
+    #mpp-hud .mpp-title {
+      font-size: clamp(5px, 1.1vw, 8px);
+      color: var(--wh);
+      text-shadow: 0 0 8px var(--red);
+    }
+
     #mpp-hud .mpp-bar-wrap {
-      flex: 1; margin: 0 20px; height: 10px; background: #111;
+      flex: 1;
+      margin: 0 20px;
+      height: 10px;
+      background: #111;
       border: 2px solid var(--red);
-      box-shadow: 0 0 6px rgba(255,0,68,0.4), inset 0 0 6px #000; overflow: hidden;
+      box-shadow: 0 0 6px rgba(255, 0, 68, 0.4), inset 0 0 6px #000;
+      overflow: hidden;
     }
+
     #mpp-bar {
-      height: 100%; width: 0%;
+      height: 100%;
+      width: 0%;
       background: linear-gradient(90deg, var(--red), #fff);
-      transition: width 0.15s linear; box-shadow: 0 0 6px var(--red);
+      transition: width 0.15s linear;
+      box-shadow: 0 0 6px var(--red);
     }
+
     #mpp-hud .mpp-back {
-      background: rgba(20,4,4,0.9); color: var(--wh);
-      font-family: 'Press Start 2P', monospace; font-size: 6px;
-      padding: 6px 10px; border: 2px solid var(--red); cursor: pointer;
-      box-shadow: 0 0 8px rgba(255,0,68,0.3); transition: all 0.2s;
+      background: rgba(20, 4, 4, 0.9);
+      color: var(--wh);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      padding: 6px 10px;
+      border: 2px solid var(--red);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(255, 0, 68, 0.3);
+      transition: all 0.2s;
     }
-    #mpp-hud .mpp-back:hover { background: var(--red); color: #000; }
-    #mpp-hud .mpp-controls { font-size: 5px; color: var(--red); white-space: nowrap; }
+
+    #mpp-hud .mpp-back:hover {
+      background: var(--red);
+      color: #000;
+    }
+
+    #mpp-hud .mpp-controls {
+      font-size: 5px;
+      color: var(--red);
+      white-space: nowrap;
+    }
 
     #mpp-viewport {
-      position: absolute; top: 44px; left: 0; right: 0; bottom: 0; overflow: hidden;
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
     }
+
     #mpp-bg {
-      position: absolute; top: 0; left: 0; height: 100%; width: 2500px;
-      background-image: url('./assets/esc_juego.png');
-      background-size: auto 100%; background-repeat: repeat-x;
-      image-rendering: pixelated; filter: brightness(0.6);
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 2500px;
+      background-image: url('/assets/esc_juego.png');
+      background-size: auto 100%;
+      background-repeat: repeat-x;
+      image-rendering: pixelated;
+      filter: brightness(0.6);
       will-change: transform;
     }
+
     #mpp-world {
-      position: absolute; top: 0; left: 0; height: 100%; width: 2500px; will-change: transform;
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 2500px;
+      will-change: transform;
     }
+
     .mpp-floor {
-      position: absolute; bottom: 0; left: 0;
-      width: 100%; height: 62px;
-      background-image: url('./assets/Cancha16.png');
-      background-size: auto 62px; background-repeat: repeat-x;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 62px;
+      background-image: url('/assets/Cancha16.png');
+      background-size: auto 62px;
+      background-repeat: repeat-x;
       background-position: bottom left;
       image-rendering: pixelated;
       border-top: 3px solid #2ecc71;
-      box-shadow: 0 -6px 18px rgba(46,204,113,0.25);
+      box-shadow: 0 -6px 18px rgba(46, 204, 113, 0.25);
       z-index: 10;
     }
+
     #mpp-canvas {
-      position: absolute; bottom: 62px;
-      image-rendering: pixelated; image-rendering: crisp-edges;
-      pointer-events: none; z-index: 20;
+      position: absolute;
+      bottom: 62px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+      z-index: 20;
     }
+
     #mpp-ball {
-      position: absolute; width: 28px; height: 28px; bottom: 62px;
-      background-image: url('./assets/Balon16.png');
-      background-size: contain; background-repeat: no-repeat;
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      bottom: 62px;
+      background-image: url('/assets/Balon16.png');
+      background-size: contain;
+      background-repeat: no-repeat;
       background-position: center bottom;
-      image-rendering: pixelated; pointer-events: none;
-      z-index: 19; transition: transform 0.05s linear;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 19;
+      transition: transform 0.05s linear;
     }
 
     #mpp-pedestal {
-      position: absolute; top: 36%; left: 50%; transform: translate(-50%, -50%);
-      text-align: center; opacity: 0; transition: opacity 0.5s ease;
-      z-index: 40; cursor: pointer;
+      position: absolute;
+      top: 36%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 40;
+      cursor: pointer;
     }
-    #mpp-pedestal.visible { opacity: 1; }
+
+    #mpp-pedestal.visible {
+      opacity: 1;
+    }
+
     #mpp-pedestal button {
       background: linear-gradient(45deg, #ff0044, var(--red));
-      border: 10px solid #fff; padding: 45px 75px;
-      font-family: 'Press Start 2P', monospace; font-size: 26px;
-      color: #fff; text-shadow: 4px 4px 0 #000;
-      box-shadow: 0 0 50px rgba(255,0,0,0.6), 10px 10px 0 #000;
-      cursor: pointer; animation: mpp-glow 1.5s infinite alternate;
+      border: 10px solid #fff;
+      padding: 45px 75px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 26px;
+      color: #fff;
+      text-shadow: 4px 4px 0 #000;
+      box-shadow: 0 0 50px rgba(255, 0, 0, 0.6), 10px 10px 0 #000;
+      cursor: pointer;
+      animation: mpp-glow 1.5s infinite alternate;
       white-space: nowrap;
     }
+
     @keyframes mpp-glow {
-      from { box-shadow: 0 0 30px rgba(255,0,0,0.5), 10px 10px 0 #000; transform: scale(1); }
-      to { box-shadow: 0 0 60px rgba(255,0,0,0.8), 10px 10px 0 #000; transform: scale(1.08); }
+      from {
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.5), 10px 10px 0 #000;
+        transform: scale(1);
+      }
+
+      to {
+        box-shadow: 0 0 60px rgba(255, 0, 0, 0.8), 10px 10px 0 #000;
+        transform: scale(1.08);
+      }
     }
+
     #mpp-floating-ball {
-      position: absolute; top: -160px; left: 50%; transform: translateX(-50%);
-      width: 100px; height: 100px; background: url('./assets/Balon16.png') center/contain no-repeat;
-      image-rendering: pixelated; animation: mpp-ball-float 2s infinite ease-in-out;
+      position: absolute;
+      top: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 100px;
+      background: url('/assets/Balon16.png') center/contain no-repeat;
+      image-rendering: pixelated;
+      animation: mpp-ball-float 2s infinite ease-in-out;
     }
+
     @keyframes mpp-ball-float {
-      0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
-      50% { transform: translateX(-50%) translateY(-30px) rotate(180deg); }
+
+      0%,
+      100% {
+        transform: translateX(-50%) translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateX(-50%) translateY(-30px) rotate(180deg);
+      }
     }
 
     #mpp-modal {
-      position: fixed; inset: 0; z-index: 200;
-      background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(15px);
       -webkit-backdrop-filter: blur(15px);
-      display: none; align-items: center; justify-content: center;
+      display: none;
+      align-items: center;
+      justify-content: center;
       padding: 40px;
     }
+
     #mpp-modal-content {
-      background: rgba(10,10,25,0.95); border: 6px solid var(--red);
-      width: 90%; height: 90%; position: relative; overflow-y: auto;
-      box-shadow: 0 0 60px rgba(255,0,68,0.4); padding: 40px;
-      scrollbar-width: thin; scrollbar-color: var(--red) #000;
+      background: rgba(10, 10, 25, 0.95);
+      border: 6px solid var(--red);
+      width: 90%;
+      height: 90%;
+      position: relative;
+      overflow-y: auto;
+      box-shadow: 0 0 60px rgba(255, 0, 68, 0.4);
+      padding: 40px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--red) #000;
       /* Glass effect */
       background: linear-gradient(135deg, rgba(20, 20, 40, 0.95) 0%, rgba(10, 10, 20, 0.98) 100%);
     }
+
     .mpp-close-btn {
-      position: absolute; top: 15px; right: 15px;
-      background: var(--red); color: #fff; border: 3px solid #fff;
-      font-family: 'Press Start 2P'; font-size: 10px; padding: 12px 18px;
-      cursor: pointer; z-index: 210; box-shadow: 4px 4px 0 #000;
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: var(--red);
+      color: #fff;
+      border: 3px solid #fff;
+      font-family: 'Press Start 2P';
+      font-size: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      z-index: 210;
+      box-shadow: 4px 4px 0 #000;
       transition: 0.2s;
     }
-    .mpp-close-btn:hover { transform: scale(1.05); background: #ff0044; }
 
-    /* ═══════════════════════════════════════════
-       CL LEVEL ENGINE — MUSEO DE CLUSTERS
-    ═══════════════════════════════════════════ */
-    #screen-clusters { background: #000; overflow: hidden; }
-    #cl-hud {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 50;
-      height: 44px; background: rgba(20,15,4,0.94);
-      border-bottom: 3px solid #DAA520;
-      display: flex; align-items: center; gap: 14px; padding: 0 18px;
-      box-shadow: 0 4px 10px rgba(218,165,32,0.25);
-    }
-    #cl-hud .cl-title { font-size: clamp(5px,1.1vw,8px); color: var(--wh); text-shadow: 0 0 8px #DAA520; }
-    #cl-hud .cl-bar-wrap {
-      flex: 1; margin: 0 20px; height: 10px; background: #111;
-      border: 2px solid #DAA520;
-      box-shadow: 0 0 6px rgba(218,165,32,0.4), inset 0 0 6px #000; overflow: hidden;
-    }
-    #cl-bar {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #DAA520, #fff);
-      transition: width 0.15s linear; box-shadow: 0 0 6px #DAA520;
-    }
-    #cl-hud .cl-back {
-      background: rgba(20,15,4,0.9); color: var(--wh);
-      font-family: 'Press Start 2P', monospace; font-size: 6px;
-      padding: 6px 10px; border: 2px solid #DAA520; cursor: pointer;
-    }
-    #cl-hud .cl-back:hover { background: #DAA520; color: #000; }
-    #cl-hud .cl-controls { font-size: 5px; color: #DAA520; white-space: nowrap; }
-
-    #cl-viewport {
-      position: absolute; top: 44px; left: 0; right: 0; bottom: 0; overflow: hidden;
-    }
-    #cl-bg {
-      position: absolute; top: 0; left: 0; height: 100%;
-      background-image: url('./assets/esc_museo.png');
-      background-size: auto 100%; background-repeat: repeat-x;
-      image-rendering: pixelated; filter: brightness(0.7) contrast(1.1);
-      will-change: transform;
-    }
-    #cl-world {
-      position: absolute; top: 0; left: 0; height: 100%; will-change: transform;
-    }
-    .cl-floor {
-      position: absolute; bottom: 0; left: 0;
-      width: 100%; height: 50px;
-      background: #1a1a1a;
-      border-top: 4px solid #333;
-      z-index: 10;
-    }
-    #cl-canvas {
-      position: absolute; bottom: 50px;
-      image-rendering: pixelated; z-index: 20;
-    }
-    #cl-ball {
-      position: absolute; width: 28px; height: 28px; bottom: 50px;
-      background-image: url('./assets/Balon16.png');
-      background-size: contain; image-rendering: pixelated; z-index: 19;
+    .mpp-close-btn:hover {
+      transform: scale(1.05);
+      background: #ff0044;
     }
 
-    .cl-card {
-      position: absolute; top: 40%; transform: translate(-50%, -50%) scale(1.15);
-      background: rgba(0, 0, 0, 0.85); border: 4px double #DAA520;
-      padding: 24px; color: var(--wh); text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: 15px;
-      opacity: 0; transition: all 0.5s ease; pointer-events: none;
-      z-index: 30; box-shadow: 0 0 40px rgba(0,0,0,0.8);
-    }
-    .cl-card.visible { opacity: 1; transform: translate(-50%, -50%) scale(1.15) translateY(0); pointer-events: auto; }
-    .cl-card img {
-       max-width: 100%; border: 3px solid #DAA520; box-shadow: 0 0 15px rgba(218,165,32,0.3);
-    }
-    .cl-card-title { font-size: 10px; color: #DAA520; text-shadow: 2px 2px 0 #000; margin-bottom: 8px; }
-    .cl-card-tech { font-size: 7px; line-height: 1.8; color: #ccc; border-left: 3px solid #DAA520; padding-left: 10px; text-align: left; }
-    .cl-card-insight { font-size: 7px; background: rgba(218,165,32,0.1); padding: 10px; border: 1px dashed #DAA520; color: #fff; line-height: 1.6; }
 
-    #cl-final-card {
-      position: absolute; top: 32%; left: 50%; transform: translate(-50%, -50%) translateY(20px);
-      width: 80vw; max-width: 700px; background: rgba(20,15,4,0.95); border: 4px dashed #DAA520;
-      box-shadow: 0 0 30px rgba(218,165,32,0.35), inset 0 0 20px #000;
-      padding: 28px 24px; text-align: center; opacity: 0; transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 35; pointer-events: none;
+    #mpp-final-card {
+      position: absolute;
+      top: 32%;
+      left: 50%;
+      transform: translate(-50%, -50%) translateY(20px);
+      width: 80vw;
+      max-width: 700px;
+      background: rgba(10, 4, 4, 0.95);
+      border: 4px dashed var(--red);
+      box-shadow: 0 0 30px rgba(255, 0, 68, 0.35), inset 0 0 20px #000;
+      padding: 28px 24px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      z-index: 40;
+      pointer-events: none;
     }
-    #cl-final-card.visible { opacity: 1; transform: translate(-50%, -50%) translateY(0); pointer-events: auto; }
-    #cl-final-card .final-line1 {
-      display: block; font-size: clamp(10px, 2vw, 16px); color: #DAA520;
-      font-style: italic; text-shadow: 3px 3px 0 #332200, 5px 5px 0 #000;
-      line-height: 1.8; margin-bottom: 14px;
-    }
-    #cl-final-card .final-line2 {
-      display: block; font-size: clamp(7px, 1.4vw, 11px); color: var(--wh);
-      text-shadow: 2px 2px 0 #000;
-    }
-    #cl-end-btns {
-      position: absolute; bottom: 380px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 18px; opacity: 0; transition: opacity 0.5s ease; z-index: 40; pointer-events: none;
-    }
-    #cl-end-btns.visible { opacity: 1; pointer-events: auto; }
 
-     #mpp-final-card {
-      position: absolute; top: 32%; left: 50%; transform: translate(-50%, -50%) translateY(20px);
-      width: 80vw; max-width: 700px; background: rgba(10,4,4,0.95); border: 4px dashed var(--red);
-      box-shadow: 0 0 30px rgba(255,0,68,0.35), inset 0 0 20px #000;
-      padding: 28px 24px; text-align: center; opacity: 0; transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 35; pointer-events: none;
+    #mpp-final-card.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) translateY(0);
+      pointer-events: auto;
     }
-    #mpp-final-card.visible { opacity: 1; transform: translate(-50%, -50%) translateY(0); pointer-events: auto; }
+
     #mpp-final-card .final-line1 {
-      display: block; font-size: clamp(10px, 2vw, 16px); color: var(--red);
-      font-style: italic; text-shadow: 3px 3px 0 #330000, 5px 5px 0 #000;
-      line-height: 1.8; margin-bottom: 14px;
+      display: block;
+      font-size: clamp(10px, 2vw, 16px);
+      color: var(--red);
+      font-style: italic;
+      text-shadow: 3px 3px 0 #330000, 5px 5px 0 #000;
+      line-height: 1.8;
+      margin-bottom: 14px;
     }
+
     #mpp-final-card .final-line2 {
-      display: block; font-size: clamp(7px, 1.4vw, 11px); color: var(--wh);
+      display: block;
+      font-size: clamp(7px, 1.4vw, 11px);
+      color: var(--wh);
       text-shadow: 2px 2px 0 #000;
     }
 
     #mpp-end-btns {
-      position: absolute; bottom: 380px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 18px; opacity: 0; transition: opacity 0.5s ease; z-index: 40; pointer-events: none;
+      position: absolute;
+      bottom: 380px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 18px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 150;
+      pointer-events: none;
     }
-    #mpp-end-btns.visible { opacity: 1; pointer-events: auto; }
+
+    #mpp-end-btns.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
   </style>
 
 </head>
@@ -3923,7 +4686,7 @@
           const target = btn.getAttribute('data-target');
           if (sectionInfo[target]) {
             crtContent.innerHTML = `
-              <img src="./assets/logo.png" style="width:40px; margin-bottom:6px; image-rendering:pixelated; filter:drop-shadow(0 0 8px rgba(0,170,204,0.9));">
+              <img src="/assets/logo.png" style="width:40px; margin-bottom:6px; image-rendering:pixelated; filter:drop-shadow(0 0 8px rgba(0,170,204,0.9));">
               <span style="color:var(--cy); font-size:clamp(5px,0.9vw,8px); display:block;">${sectionInfo[target].title}</span>
               <span style="color:var(--gold); font-size:clamp(4px,0.7vw,6px); margin-top:5px; display:block;">${sectionInfo[target].desc}</span>
             `;
@@ -3965,7 +4728,7 @@
 
         btn.addEventListener('mouseleave', () => {
           crtContent.innerHTML = `
-            <img src="./assets/logo.png" style="width:48px; margin-bottom:8px; image-rendering:pixelated; filter:drop-shadow(0 0 6px rgba(0,170,204,0.7));">
+            <img src="/assets/logo.png" style="width:48px; margin-bottom:8px; image-rendering:pixelated; filter:drop-shadow(0 0 6px rgba(0,170,204,0.7));">
             <span style="color:var(--cy); font-size:clamp(5px,0.9vw,8px); display:block;">PREMIER LEAGUE</span>
             <span style="color:var(--gold); font-size:clamp(4px,0.7vw,6px); margin-top:6px; display:block;">AWAITING INPUT...</span>
           `;
@@ -4035,8 +4798,8 @@
           <div class="sprite-jugador pose-frente"></div>
         </div>
         <!-- Balón en los pies: aparece cuando el jugador se detiene al centro -->
-        <img class="menu-ball-img" id="menu-ball" src="./assets/Balon16.png" alt="ball"
-          style="image-rendering:pixelated">
+        <img class="menu-ball-img" id="menu-ball" src="/assets/Balon16.png" alt="ball"
+          style="image-rendering:pixelated; width: 36px; height: 36px;">
       </div>
     </div>
 
@@ -4053,16 +4816,23 @@
     </div>
 
     <div class="menu-right" style="padding-top: 30px;">
+      <div
+        style="position:absolute; top: -10px; right: 20px; background: rgba(0,0,0,0.9); border: 2px solid var(--gold); padding: 12px; font-size: 7px; color: var(--wh); z-index: 50; line-height: 1.5; box-shadow: 6px 6px 0 #000; pointer-events: none; font-weight: bold; text-shadow: 1px 1px 0 #000;">
+        TIP: Cuando entres en los niveles mueve el personaje con las flechas o las teclas A/D
+      </div>
       <!-- TV Retro con pantalla integrada -->
       <div class="tv-retro-wrap">
-        <img src="./assets/Tv_retro.png" alt="TV Retro" class="tv-body">
+        <img src="/assets/Tv_retro.png" alt="TV Retro" class="tv-body">
         <!-- Pantalla del TV: contenido dinámico del CRT preview -->
-        <div class="tv-screen-area" id="crt-content" style="transition: background-color 0.3s;">
-          <img src="./assets/logo.png" alt="Logo"
-            style="width:48px; margin-bottom:8px; image-rendering:pixelated; filter:drop-shadow(0 0 6px rgba(0,170,204,0.7));">
-          <span style="color:var(--cy); font-size:clamp(5px, 0.9vw, 8px); display:block;">PREMIER LEAGUE</span>
-          <span style="color:var(--gold); font-size:clamp(4px, 0.7vw, 6px); margin-top:6px; display:block;">AWAITING
-            INPUT...</span>
+        <div class="tv-screen-area" id="crt-content">
+          <img id="tv-preview" class="tv-preview-img" src="" alt="preview">
+          <div class="tv-screen-content">
+            <img src="/assets/logo.png" alt="Logo"
+              style="width:48px; margin-bottom:8px; image-rendering:pixelated; filter:drop-shadow(0 0 6px rgba(0,170,204,0.7));">
+            <span style="color:var(--cy); font-size:clamp(5px, 0.9vw, 8px); display:block;">PREMIER LEAGUE</span>
+            <span style="color:var(--gold); font-size:clamp(4px, 0.7vw, 6px); margin-top:6px; display:block;">AWAITING
+              INPUT...</span>
+          </div>
         </div>
       </div>
     </div>
@@ -4071,17 +4841,17 @@
     <div class="menu-ticker"
       style="position:absolute; bottom:0; left:0; width:100%; background:rgba(10, 0, 10, 0.95); border-top: 3px solid var(--red); z-index:20; overflow:hidden; padding:10px 0; color:var(--wh); font-size:10px; font-family:'Press Start 2P', monospace; box-shadow: 0 -4px 10px rgba(200,0,0,0.2);">
       <div style="white-space:nowrap; animation: tickerScroll 30s linear infinite;">
-        🔴 LIVE 25/26 │ 1. LIVERPOOL (82 PTS) 🏆 │ 2. ARSENAL (74 PTS) │ 3. MAN CITY (67 PTS) │ 4. CHELSEA (63 PTS) │ 5.
-        NEWCASTLE (60 PTS) │ 6. NOTT. FOREST (59 PTS) │ 7. ASTON VILLA (56 PTS) │ 8. BRIGHTON (54 PTS) │ ⚠️ ZONA
-        DESCENSO: 18. SOUTHAMPTON (12 PTS) │ 19. IPSWICH (17 PTS) │ 20. LEICESTER (16 PTS) │ ⚽ xG LEADER: M. SALAH
-        (24.1) │ 🎯 ASISTENCIAS: B. SAKA (15) │ 🔥 GOL JORNADA: SALAH FREE-KICK vs MAN CITY 95'
+        🔴 LIVE 25/26 │ 1. ARSENAL (70 PTS) │ 2. MAN CITY (67 PTS) │ 3. MAN UTD (58 PTS) │ 4. ASTON VILLA (58 PTS) │ 5.
+        CHELSEA (55 PTS) │ 6. LIVERPOOL (48 PTS) │ ⚠️ ZONA DESCENSO: 18. NOTT'M FOREST (31 PTS) │ 19. BURNLEY (20 PTS)
+        │ 20. WOLVES (17 PTS) │ ⚽ GOLEADOR: E. HAALAND (22) │ 🎯 ASISTENCIAS: B. FERNANDES (16) │ ⚡ xG LEADER: E.
+        HAALAND (21.06) │ 🔥 BREAKING: ¡ARSENAL LIDERA LA TABLA TRAS 33 JORNADAS!
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
       </div>
     </div>
   </div>
 
   <!-- ══════════ INTRO — LEVEL ENGINE SIDESCROLLER ══════════ -->
-  <div id="screen-intro">
+  <div id="screen-intro" class="screen">
 
     <!-- HUD -->
     <div id="intro-hud">
@@ -4593,7 +5363,7 @@
 
       <!-- Far BG parallax -->
       <div id="xgp-bg"
-        style="position:absolute;top:0;left:0;height:100%;background-image:url('./assets/esc_tunel.png');background-size:auto 100%;background-repeat:repeat-x;image-rendering:pixelated;filter:brightness(0.5);will-change:transform;">
+        style="position:absolute;top:0;left:0;height:100%;background-image:url('/assets/esc_tunel.png');background-size:auto 100%;background-repeat:repeat-x;image-rendering:pixelated;filter:brightness(0.5);will-change:transform;">
       </div>
 
       <!-- World -->
@@ -4601,14 +5371,14 @@
 
         <!-- Grass floor -->
         <div
-          style="position:absolute;bottom:0;left:0;width:100%;height:62px;background-image:url('./assets/Cancha16.png');background-size:auto 62px;background-repeat:repeat-x;background-position:bottom left;image-rendering:pixelated;border-top:3px solid var(--lm);box-shadow:0 -6px 18px rgba(200,100,255,0.2);z-index:10;">
+          style="position:absolute;bottom:0;left:0;width:100%;height:62px;background-image:url('/assets/Cancha16.png');background-size:auto 62px;background-repeat:repeat-x;background-position:bottom left;image-rendering:pixelated;border-top:3px solid var(--lm);box-shadow:0 -6px 18px rgba(200,100,255,0.2);z-index:10;">
         </div>
 
         <!-- Player canvas & ball -->
         <canvas id="xgp-canvas" width="152" height="310"
           style="position:absolute;bottom:62px;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;z-index:20;"></canvas>
         <div id="xgp-ball"
-          style="position:absolute;width:28px;height:28px;bottom:62px;background-image:url('./assets/Balon16.png');background-size:contain;background-repeat:no-repeat;background-position:center bottom;image-rendering:pixelated;pointer-events:none;z-index:19;">
+          style="position:absolute;width:36px;height:36px;bottom:62px;background-image:url('/assets/Balon16.png');background-size:contain;background-repeat:no-repeat;background-position:center bottom;image-rendering:pixelated;pointer-events:none;z-index:40;">
         </div>
 
         <!-- Pedestal at 50% -->
@@ -4787,7 +5557,9 @@
     <!-- HUD -->
     <div id="mmm-hud">
       <span class="mmm-title">05 ▶ MATCH MODEL ANALYSIS — EL BANQUILLO</span>
-      <div class="mmm-bar-wrap"><div id="mmm-bar"></div></div>
+      <div class="mmm-bar-wrap">
+        <div id="mmm-bar"></div>
+      </div>
       <button class="mmm-back" onclick="goToMenu()">◀ MENÚ</button>
       <span class="mmm-controls">← → MOVER</span>
     </div>
@@ -4808,16 +5580,23 @@
         <div class="mmm-card" id="mmmc-intro" style="width:820px;">
           <div class="mmm-card-title">🧠 MODELO 2 — MATCH PREDICTOR: FEATURE ENGINEERING INNOVADOR</div>
           <div class="mmm-card-body">
-            Si el Modelo 1 midió milímetros de peligro, el <strong style="color:#2ecc71">Modelo 2</strong> caza la inmensa incertidumbre de los
-            <strong style="color:var(--gold)">90 minutos completos</strong>. Predecimos quién levantará el brazo usando un Historial Dinámico
+            Si el Modelo 1 midió milímetros de peligro, el <strong style="color:#2ecc71">Modelo 2</strong> caza la
+            inmensa incertidumbre de los
+            <strong style="color:var(--gold)">90 minutos completos</strong>. Predecimos quién levantará el brazo usando
+            un Historial Dinámico
             y nuestros datos exclusivos 25/26 de la Premier League.<br><br>
-            Combinamos <strong style="color:#2ecc71">3 capas de datos</strong> para construir el Feature Space más rico posible:<br>
+            Combinamos <strong style="color:#2ecc71">3 capas de datos</strong> para construir el Feature Space más rico
+            posible:<br>
             <ul style="margin-top:10px;line-height:2.2;">
-              <li><strong style="color:var(--gold)">Event-Level API:</strong> +440k registros de tiros, pases y ubicaciones x/y.</li>
-              <li><strong style="color:var(--cy)">Club Elo Rating (SoccerData):</strong> Jerarquía histórica internacional matemática.</li>
-              <li><strong style="color:#2ecc71">FootyStats 25/26:</strong> xG diferencial, xPts diferencial y Forma numérica.</li>
+              <li><strong style="color:var(--gold)">Event-Level API:</strong> +440k registros de tiros, pases y
+                ubicaciones x/y.</li>
+              <li><strong style="color:var(--cy)">Club Elo Rating (SoccerData):</strong> Jerarquía histórica
+                internacional matemática.</li>
+              <li><strong style="color:#2ecc71">FootyStats 25/26:</strong> xG diferencial, xPts diferencial y Forma
+                numérica.</li>
             </ul>
-            Sobre este super-dataset diseñamos <strong style="color:var(--gold)">3 variables maestras totalmente innovadoras</strong> que ninguna casa de apuestas publica.
+            Sobre este super-dataset diseñamos <strong style="color:var(--gold)">3 variables maestras totalmente
+              innovadoras</strong> que ninguna casa de apuestas publica.
           </div>
         </div>
 
@@ -4827,15 +5606,21 @@
           <div class="mmm-vars-col">
             <div class="mmm-var-cell" style="border-color:var(--gold);">
               <div class="vname" style="color:var(--gold);">1. tactical_dominance</div>
-              <div class="vdesc">Índice Compuesto que une los <strong>Puntos Esperados (Home xPts)</strong> + ELO normalizado vs Visitante. Captura la "gravedad táctica" del equipo local en esa jornada específica.</div>
+              <div class="vdesc">Índice Compuesto que une los <strong>Puntos Esperados (Home xPts)</strong> + ELO
+                normalizado vs Visitante. Captura la "gravedad táctica" del equipo local en esa jornada específica.
+              </div>
             </div>
             <div class="mmm-var-cell" style="border-color:var(--cy);">
               <div class="vname" style="color:var(--cy);">2. btts_factor</div>
-              <div class="vdesc">Promediamos los históricos de probabilidad <strong>Both Teams to Score %</strong> midiendo el nivel de "Caos Total". Un partido BTTS alto indica alta varianza y menor control local.</div>
+              <div class="vdesc">Promediamos los históricos de probabilidad <strong>Both Teams to Score %</strong>
+                midiendo el nivel de "Caos Total". Un partido BTTS alto indica alta varianza y menor control local.
+              </div>
             </div>
             <div class="mmm-var-cell" style="border-color:var(--red);">
               <div class="vname" style="color:var(--red);">3. elo_diff_raw</div>
-              <div class="vdesc">La diferencia absoluta en <strong>Rating ELO matemático y jerárquico</strong>. No es subjetivo — es la brecha de nivel internacional pura entre los dos clubes en el momento del partido.</div>
+              <div class="vdesc">La diferencia absoluta en <strong>Rating ELO matemático y jerárquico</strong>. No es
+                subjetivo — es la brecha de nivel internacional pura entre los dos clubes en el momento del partido.
+              </div>
             </div>
           </div>
         </div>
@@ -4843,18 +5628,39 @@
         <!-- ── CARD 3 (35%-45%): Regresión Lineal — errores + coeficientes ── -->
         <div class="mmm-card" id="mmmc-linreg" style="width:920px;">
           <div class="mmm-card-title">📉 FASE 1: EL ORÁCULO NUMÉRICO — REGRESIÓN LINEAL (GOLES TOTALES)</div>
-          <div class="mmm-card-body" style="margin-bottom:10px;">Diseñamos un esqueleto continuo para predecir si el partido acabará con <strong style="color:#2ecc71">lluvia de festejos</strong>. Útil para tendencias Over/Under 2.5 goles.</div>
+          <div class="mmm-card-body" style="margin-bottom:10px;">Diseñamos un esqueleto continuo para predecir si el
+            partido acabará con <strong style="color:#2ecc71">lluvia de festejos</strong>. Útil para tendencias
+            Over/Under 2.5 goles.</div>
           <div class="mmm-grid2">
             <div class="mmm-sub">
               <div class="mmm-sub-title">📊 TABLA DE ERRORES</div>
               <table class="mmm-table">
-                <thead><tr><th>Métrica</th><th>Valor</th><th>Significado</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Métrica</th>
+                    <th>Valor</th>
+                    <th>Significado</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  <tr><td>RMSE</td><td>1.5869</td><td>Fallamos por 1.58 goles (castiga severamente errores).</td></tr>
-                  <tr><td>MAE</td><td>1.1534</td><td>En promedio, a 1.15 goles del marcador oficial.</td></tr>
-                  <tr><td>MSE</td><td>2.5183</td><td>Base bruta que alimenta al RMSE.</td></tr>
+                  <tr>
+                    <td>RMSE</td>
+                    <td>1.5869</td>
+                    <td>Fallamos por 1.58 goles (castiga severamente errores).</td>
+                  </tr>
+                  <tr>
+                    <td>MAE</td>
+                    <td>1.1534</td>
+                    <td>En promedio, a 1.15 goles del marcador oficial.</td>
+                  </tr>
+                  <tr>
+                    <td>MSE</td>
+                    <td>2.5183</td>
+                    <td>Base bruta que alimenta al RMSE.</td>
+                  </tr>
                   <tr style="color:#ff4455;background:rgba(255,0,0,0.1);">
-                    <td><strong>R²</strong></td><td><strong>0.0027</strong></td>
+                    <td><strong>R²</strong></td>
+                    <td><strong>0.0027</strong></td>
                     <td><strong>LA FALACIA LINEAL:</strong> Rendimiento ≈0; el fútbol NO es lineal.</td>
                   </tr>
                 </tbody>
@@ -4863,11 +5669,13 @@
             <div class="mmm-coef-col">
               <div class="mmm-sub">
                 <div class="mmm-sub-title" style="color:#00ff88;">🔝 Mayor Aporte Positivo</div>
-                <div class="mmm-card-body"><code>tactical_dominance</code> <strong>(+0.199)</strong>.<br>El dominio de xPts frente al rival inyectó picos goleadores matemáticamente.</div>
+                <div class="mmm-card-body"><code>tactical_dominance</code> <strong>(+0.199)</strong>.<br>El dominio de
+                  xPts frente al rival inyectó picos goleadores matemáticamente.</div>
               </div>
               <div class="mmm-sub">
                 <div class="mmm-sub-title" style="color:var(--red);">📉 Mayor Peso Negativo</div>
-                <div class="mmm-card-body"><code>h_roll</code> <strong>(-0.167)</strong>.<br>Las defensas visitantes se cerraron tanto que <em>secaron</em> los contadores cuando el local venía en racha agresiva.</div>
+                <div class="mmm-card-body"><code>h_roll</code> <strong>(-0.167)</strong>.<br>Las defensas visitantes se
+                  cerraron tanto que <em>secaron</em> los contadores cuando el local venía en racha agresiva.</div>
               </div>
             </div>
           </div>
@@ -4881,9 +5689,12 @@
           <div class="mmm-sub">
             <div class="mmm-sub-title">💡 INSIGHT PRINCIPAL</div>
             <div class="mmm-card-body">
-              La recta de regresión confirma el ruido inherente del fútbol. Los puntos se dispersan en un rango de 0–8 goles,
-              mientras la línea sólo varía entre <strong>2.2 y 3.4</strong>. El modelo predice <em>tendencia</em> (Over/Under),
-              pero el resultado exacto es intrínsecamente estocástico. <strong style="color:#2ecc71">El R² ≈ 0 nos fuerza al modelo binario.</strong>
+              La recta de regresión confirma el ruido inherente del fútbol. Los puntos se dispersan en un rango de 0–8
+              goles,
+              mientras la línea sólo varía entre <strong>2.2 y 3.4</strong>. El modelo predice <em>tendencia</em>
+              (Over/Under),
+              pero el resultado exacto es intrínsecamente estocástico. <strong style="color:#2ecc71">El R² ≈ 0 nos
+                fuerza al modelo binario.</strong>
             </div>
           </div>
         </div>
@@ -4892,7 +5703,8 @@
         <div class="mmm-card" id="mmmc-logreg" style="width:940px;">
           <div class="mmm-card-title">⚡ FASE 2: PREDICTOR BINARIO — REGRESIÓN LOGÍSTICA L1 (GRIDSEARCHCV CV=5)</div>
           <div class="mmm-card-body" style="margin-bottom:12px;">
-            El motor central iteró nuestra Logística sintéticamente mediante <strong style="color:#2ecc71">GridSearchCV (5 folds)</strong>,
+            El motor central iteró nuestra Logística sintéticamente mediante <strong style="color:#2ecc71">GridSearchCV
+              (5 folds)</strong>,
             midiendo su temple contra el Benchmark Comercial de <strong style="color:var(--gold)">49%</strong>.
             Los resultados destrozan la línea base del mercado.
           </div>
@@ -4900,32 +5712,63 @@
             <div class="mmm-sub">
               <div class="mmm-sub-title">📋 MÉTRICAS DE DESEMPEÑO (M2)</div>
               <table class="mmm-table">
-                <thead><tr><th>Métrica</th><th>Valor M2</th><th>Contexto Comercial</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Métrica</th>
+                    <th>Valor M2</th>
+                    <th>Contexto Comercial</th>
+                  </tr>
+                </thead>
                 <tbody>
                   <tr style="color:var(--gold);background:rgba(255,215,0,0.1);">
-                    <td><strong>Accuracy 🔥</strong></td><td><strong>61.02%</strong></td>
+                    <td><strong>Accuracy 🔥</strong></td>
+                    <td><strong>61.02%</strong></td>
                     <td>Destroza el Benchmark 49%. Acertamos el desenlace &gt;61%.</td>
                   </tr>
                   <tr style="color:var(--gold);background:rgba(255,215,0,0.1);">
-                    <td><strong>Precision 🔥</strong></td><td><strong>57.89%</strong></td>
+                    <td><strong>Precision 🔥</strong></td>
+                    <td><strong>57.89%</strong></td>
                     <td>Cuando apostamos al Local, el 58% es ganancia real.</td>
                   </tr>
-                  <tr><td>Recall</td><td>42.31%</td><td>Aumento sustancial gracias al CV=5.</td></tr>
-                  <tr><td>F1 / ROC-AUC</td><td>48.89% / 74.01%</td><td><strong>ROC-AUC 74%:</strong> Certeza extraordinaria.</td></tr>
+                  <tr>
+                    <td>Recall</td>
+                    <td>42.31%</td>
+                    <td>Aumento sustancial gracias al CV=5.</td>
+                  </tr>
+                  <tr>
+                    <td>F1 / ROC-AUC</td>
+                    <td>48.89% / 74.01%</td>
+                    <td><strong>ROC-AUC 74%:</strong> Certeza extraordinaria.</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
             <div class="mmm-sub">
               <div class="mmm-sub-title">🎯 MATRIZ DE CONFUSIÓN</div>
               <table class="mmm-table">
-                <thead><tr><th></th><th>Comp. No Apuesta</th><th>Comp. Gana Local</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Comp. No Apuesta</th>
+                    <th>Comp. Gana Local</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  <tr><td style="color:var(--cy)"><strong>Huésped Gana Real</strong></td><td>25</td><td><span style="color:var(--red)">8 (Pérdida)</span></td></tr>
-                  <tr><td style="color:var(--cy)"><strong>Local Gana Real</strong></td><td>15</td><td><strong style="color:var(--gold)">11 (¡Ganada!)</strong></td></tr>
+                  <tr>
+                    <td style="color:var(--cy)"><strong>Huésped Gana Real</strong></td>
+                    <td>25</td>
+                    <td><span style="color:var(--red)">8 (Pérdida)</span></td>
+                  </tr>
+                  <tr>
+                    <td style="color:var(--cy)"><strong>Local Gana Real</strong></td>
+                    <td>15</td>
+                    <td><strong style="color:var(--gold)">11 (¡Ganada!)</strong></td>
+                  </tr>
                 </tbody>
               </table>
               <div class="mmm-card-body" style="margin-top:10px;font-size:clamp(6px,0.9vw,8px);color:#aaa;">
-                De 34 partidos test: 11 apuestas ganadoras de 19 totales = <strong style="color:var(--gold)">57.89% hit rate</strong>.
+                De 34 partidos test: 11 apuestas ganadoras de 19 totales = <strong style="color:var(--gold)">57.89% hit
+                  rate</strong>.
               </div>
             </div>
           </div>
@@ -4938,7 +5781,8 @@
             <div class="mmm-sub">
               <div class="mmm-sub-title">🚨 VEREDICTO FINAL — EL BOSQUE MÁGICO ARRASA</div>
               <div class="mmm-card-body">
-                Aunque la iteración Logística fue sólida, el <strong style="color:var(--gold)">Random Forest</strong> demostró
+                Aunque la iteración Logística fue sólida, el <strong style="color:var(--gold)">Random Forest</strong>
+                demostró
                 ser un coloso imbatible al procesar el partido en su totalidad.<br><br>
                 Con un <strong style="color:var(--wh)">67.80% de Accuracy y 70.59% de Precisión</strong> financiera,
                 los árboles de decisión probaron tener mayor capacidad para entender las
@@ -4950,13 +5794,51 @@
             <div class="mmm-sub">
               <div class="mmm-sub-title">📊 TABLA COMPARATIVA</div>
               <table class="mmm-table">
-                <thead><tr><th>Arquitectura</th><th>Accuracy🔥</th><th>Precision🔥</th><th>Recall</th><th>F1</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Arquitectura</th>
+                    <th>Accuracy🔥</th>
+                    <th>Precision🔥</th>
+                    <th>Recall</th>
+                    <th>F1</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  <tr><td>LogReg (GridSearchCV)</td><td>61.02%</td><td>57.89%</td><td>42.31%</td><td>48.89%</td></tr>
-                  <tr class="winner-highlight"><td>Random Forest</td><td>67.80%</td><td>70.59%</td><td>46.15%</td><td>55.81%</td></tr>
-                  <tr><td>XGBoost</td><td>57.63%</td><td>52.94%</td><td>34.62%</td><td>41.86%</td></tr>
-                  <tr><td>SVM</td><td>57.63%</td><td>100.0%</td><td>3.85%</td><td>7.41%</td></tr>
-                  <tr><td>Neural Net</td><td>54.24%</td><td>48.57%</td><td>65.38%</td><td>55.74%</td></tr>
+                  <tr>
+                    <td>LogReg (GridSearchCV)</td>
+                    <td>61.02%</td>
+                    <td>57.89%</td>
+                    <td>42.31%</td>
+                    <td>48.89%</td>
+                  </tr>
+                  <tr class="winner-highlight">
+                    <td>Random Forest</td>
+                    <td>67.80%</td>
+                    <td>70.59%</td>
+                    <td>46.15%</td>
+                    <td>55.81%</td>
+                  </tr>
+                  <tr>
+                    <td>XGBoost</td>
+                    <td>57.63%</td>
+                    <td>52.94%</td>
+                    <td>34.62%</td>
+                    <td>41.86%</td>
+                  </tr>
+                  <tr>
+                    <td>SVM</td>
+                    <td>57.63%</td>
+                    <td>100.0%</td>
+                    <td>3.85%</td>
+                    <td>7.41%</td>
+                  </tr>
+                  <tr>
+                    <td>Neural Net</td>
+                    <td>54.24%</td>
+                    <td>48.57%</td>
+                    <td>65.38%</td>
+                    <td>55.74%</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -4965,8 +5847,11 @@
 
         <!-- Final card -->
         <div id="mmm-final-card">
-          <span style="display:block;font-size:clamp(10px,2vw,16px);color:#2ecc71;font-style:italic;text-shadow:3px 3px 0 #003300,5px 5px 0 #000;line-height:1.8;margin-bottom:14px;">¡El Bosque Aleatorio ha hablado — 70.59% de Precisión financiera!</span>
-          <span style="display:block;font-size:clamp(7px,1.4vw,11px);color:var(--wh);text-shadow:2px 2px 0 #000;">AHORA VAMOS A PROBARLO EN VIVO CON EL MATCH PREDICTOR.</span>
+          <span
+            style="display:block;font-size:clamp(10px,2vw,16px);color:#2ecc71;font-style:italic;text-shadow:3px 3px 0 #003300,5px 5px 0 #000;line-height:1.8;margin-bottom:14px;">¡El
+            Bosque Aleatorio ha hablado — 70.59% de Precisión financiera!</span>
+          <span style="display:block;font-size:clamp(7px,1.4vw,11px);color:var(--wh);text-shadow:2px 2px 0 #000;">AHORA
+            VAMOS A PROBARLO EN VIVO CON EL MATCH PREDICTOR.</span>
         </div>
 
         <!-- End nav buttons -->
@@ -4981,10 +5866,6 @@
     </div><!-- /mmm-viewport -->
 
   </div><!-- /screen-match-model -->
-
-
-    </div>
-  </div>
 
   <!-- ══════════ MATCH PREDICTOR ══════════ -->
   <div id="screen-match-predictor" class="section-screen" style="background:#000;overflow:hidden;">
@@ -5036,222 +5917,317 @@
           STADIUM GIANT SCREEN: LIVE PREDICTOR
         </h1>
 
-        <div class="match-predictor-arena" style="background:rgba(0,0,0,0.8); border:4px solid var(--red); padding: 40px; text-align: center; position: relative; box-shadow: inset 0 0 30px rgba(255,0,0,0.3); display: flex; flex-direction: column; gap: 60px;">
-          
+        <div class="match-predictor-arena"
+          style="background:rgba(0,0,0,0.8); border:4px solid var(--red); padding: 50px; text-align: center; position: relative; box-shadow: inset 0 0 40px rgba(255,0,0,0.4); display: flex; flex-direction: column; gap: 85px; width: 100%; max-width: 900px; margin: 0 auto;">
+
           <!-- FILA 1: CAJA DE SELECCIÓN (MATRIZ VERTICAL) -->
-          <div style="width: 100%; padding: 25px; background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1); border-radius: 8px;">
-            <div class="match-vs-layout" style="display: flex; justify-content: space-around; align-items: center; width: 100%; gap: 15px;">
+          <div
+            style="width: 100%; padding: 25px; background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1); border-radius: 8px;">
+            <div class="match-vs-layout"
+              style="display: flex; justify-content: space-around; align-items: center; width: 100%; gap: 15px;">
               <!-- Home Team -->
               <div class="team-card" style="flex:1; display:flex; flex-direction:column; align-items:center;">
-                <div id="mpp-home-logo-wrap" style="width:80px; height:80px; margin-bottom:10px; display:flex; align-items:center; justify-content:center;">
-                  <img id="mpp-home-logo" src="" alt="Local Logo" style="max-width:100%; max-height:100%; object-fit:contain; display:none; filter: drop-shadow(0 0 10px rgba(0,170,204,0.5));">
+                <div id="mpp-home-logo-wrap"
+                  style="width:80px; height:80px; margin-bottom:10px; display:flex; align-items:center; justify-content:center;">
+                  <img id="mpp-home-logo" src="" alt="Local Logo"
+                    style="max-width:100%; max-height:100%; object-fit:contain; display:none; filter: drop-shadow(0 0 10px rgba(0,170,204,0.5));">
                 </div>
-                <div id="mpp-home-name" style="color:var(--cy); font-family: 'Press Start 2P'; font-size:9px; margin-bottom:10px; text-shadow: 2px 2px 0 #000;">LOCAL</div>
-                <select class="pixel-team-select" id="mpp-home-select" onchange="window.mppUpdateTeam('home')" style="width: 100%; max-width: 220px; padding: 10px; font-family: 'Press Start 2P'; font-size: 8px; background: #000; color: #fff; border: 2px solid var(--cy); cursor:pointer;">
+                <div id="mpp-home-name"
+                  style="color:var(--cy); font-family: 'Press Start 2P'; font-size:9px; margin-bottom:10px; text-shadow: 2px 2px 0 #000;">
+                  LOCAL</div>
+                <select class="pixel-team-select" id="mpp-home-select" onchange="window.mppUpdateTeam('home')"
+                  style="width: 100%; max-width: 220px; padding: 10px; font-family: 'Press Start 2P'; font-size: 8px; background: #000; color: #fff; border: 2px solid var(--cy); cursor:pointer;">
                   <option value="">-- ELIGE LOCAL --</option>
                 </select>
               </div>
 
-              <div style="font-size: 24px; color: var(--wh); text-shadow: 4px 4px 0 #000; font-family: 'Press Start 2P'; padding: 0 15px;">VS</div>
+              <div
+                style="font-size: 24px; color: var(--wh); text-shadow: 4px 4px 0 #000; font-family: 'Press Start 2P'; padding: 0 15px;">
+                VS</div>
 
               <!-- Away Team -->
               <div class="team-card" style="flex:1; display:flex; flex-direction:column; align-items:center;">
-                <div id="mpp-away-logo-wrap" style="width:80px; height:80px; margin-bottom:10px; display:flex; align-items:center; justify-content:center;">
-                  <img id="mpp-away-logo" src="" alt="Visitante Logo" style="max-width:100%; max-height:100%; object-fit:contain; display:none; filter: drop-shadow(0 0 10px rgba(255,0,0,0.5));">
+                <div id="mpp-away-logo-wrap"
+                  style="width:80px; height:80px; margin-bottom:10px; display:flex; align-items:center; justify-content:center;">
+                  <img id="mpp-away-logo" src="" alt="Visita Logo"
+                    style="max-width:100%; max-height:100%; object-fit:contain; display:none; filter: drop-shadow(0 0 10px rgba(255,0,68,0.5));">
                 </div>
-                <div id="mpp-away-name" style="color:var(--red); font-family: 'Press Start 2P'; font-size:10px; margin-bottom:10px; text-shadow: 2px 2px 0 #000;">VISITANTE</div>
-                <select class="pixel-team-select" id="mpp-away-select" onchange="window.mppUpdateTeam('away')" style="width: 100%; max-width: 220px; padding: 10px; font-family: 'Press Start 2P'; font-size: 8px; background: #000; color: #fff; border: 2px solid var(--red); cursor:pointer;">
+                <div id="mpp-away-name"
+                  style="color:var(--red); font-family: 'Press Start 2P'; font-size:10px; margin-bottom:10px; text-shadow: 2px 2px 0 #000;">
+                  VISITANTE</div>
+                <select class="pixel-team-select" id="mpp-away-select" onchange="window.mppUpdateTeam('away')"
+                  style="width: 100%; max-width: 220px; padding: 10px; font-family: 'Press Start 2P'; font-size: 8px; background: #000; color: #fff; border: 2px solid var(--red); cursor:pointer;">
                   <option value="">-- ELIGE VISITANTE --</option>
                 </select>
               </div>
             </div>
 
-          <!-- FILA 2: BOTÓN -->
-          <button id="mpp-btn-predict" onclick="window.mppPredict()" style="width: 100%; font-family: 'Press Start 2P'; font-size: 20px; padding: 25px; background: var(--gd); color: #000; border: 4px solid #fff; cursor: pointer; transition: 0.3s; box-shadow: 8px 8px 0px #000;">⚽ PREDICT MATCH OUTCOME ⚽</button>
+            <!-- FILA 2: BOTÓN -->
+            <button id="mpp-btn-predict" onclick="window.mppPredict()"
+              style="width: 100%; font-family: 'Press Start 2P'; font-size: 20px; padding: 25px; background: var(--gd); color: #000; border: 4px solid #fff; cursor: pointer; transition: 0.3s; box-shadow: 8px 8px 0px #000;">⚽
+              PREDICT MATCH OUTCOME ⚽</button>
 
-          <!-- FILA 3: RESULTADOS -->
-          <div style="width: 100%; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-            <div id="mpp-match-anim-text" style="display: none; font-family: 'Press Start 2P', monospace; font-size: 38px; color: var(--gold); text-shadow: 5px 5px 0 #000, 0 0 30px var(--gold); white-space: nowrap; margin-bottom: 30px;">⚽ ¡ MATCH ! ⚽</div>
-            
-            <div id="mpp-result-box" style="display: none; width: 100%; padding: 30px; border: 4px dashed var(--wh); background: rgba(5,5,20,0.95); box-shadow: 0 0 30px rgba(255,255,255,0.15);">
-              <div style="font-size: 11px; color: var(--gold); margin-bottom: 25px; font-family: 'Press Start 2P';">PREDICCIÓN FINAL: LOGREG L2 + ROLLING XG</div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 10px; color: var(--wh);">
-                <strong id="mpp-prob-home-label" style="color:var(--cy)">GANA LOCAL: 0%</strong>
-                <strong id="mpp-prob-away-label" style="color:var(--red)">EMPATA/VISITA: 0%</strong>
+            <!-- FILA 3: RESULTADOS -->
+            <div
+              style="width: 100%; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <div id="mpp-match-anim-text"
+                style="display: none; font-family: 'Press Start 2P', monospace; font-size: 38px; color: var(--gold); text-shadow: 5px 5px 0 #000, 0 0 30px var(--gold); white-space: nowrap; margin-bottom: 30px;">
+                ⚽ ¡ MATCH ! ⚽</div>
+
+              <div id="mpp-result-box"
+                style="display: none; width: 100%; padding: 30px; border: 4px dashed var(--wh); background: rgba(5,5,20,0.95); box-shadow: 0 0 30px rgba(255,255,255,0.15);">
+                <div style="font-size: 11px; color: var(--gold); margin-bottom: 25px; font-family: 'Press Start 2P';">
+                  PREDICCIÓN FINAL: LOGREG L2 + ROLLING XG</div>
+                <div
+                  style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 10px; color: var(--wh);">
+                  <strong id="mpp-prob-home-label" style="color:var(--cy)">GANA LOCAL: 0%</strong>
+                  <strong id="mpp-prob-away-label" style="color:var(--red)">EMPATA/VISITA: 0%</strong>
+                </div>
+                <div
+                  style="width: 100%; height: 45px; background: #111; border: 3px solid #fff; display: flex; margin-bottom: 30px;">
+                  <div id="mpp-bar-home"
+                    style="width: 0%; height: 100%; background: var(--cy); transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); border-right: 3px solid #000;">
+                  </div>
+                  <div id="mpp-bar-away"
+                    style="width: 100%; height: 100%; background: var(--red); transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);">
+                  </div>
+                </div>
+                <div
+                  style="font-size: 10px; color: var(--wh); border-top: 1px dotted #555; padding-top: 25px; margin-bottom: 25px;">
+                  ⚽ GOLES ESPERADOS (XG): <span id="mpp-pred-goals"
+                    style="color: #00ff88; font-weight: bold; font-size: 20px;">--</span></div>
+                <div id="mpp-verdict"
+                  style="display: none; font-size: 20px; font-family: 'Press Start 2P'; padding: 20px; border: 6px solid; text-shadow: 3px 3px 0 #000;">
+                </div>
               </div>
-              <div style="width: 100%; height: 45px; background: #111; border: 3px solid #fff; display: flex; margin-bottom: 30px;">
-                <div id="mpp-bar-home" style="width: 0%; height: 100%; background: var(--cy); transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); border-right: 3px solid #000;"></div>
-                <div id="mpp-bar-away" style="width: 100%; height: 100%; background: var(--red); transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);"></div>
-              </div>
-              <div style="font-size: 10px; color: var(--wh); border-top: 1px dotted #555; padding-top: 25px; margin-bottom: 25px;">⚽ GOLES ESPERADOS (XG): <span id="mpp-pred-goals" style="color: #00ff88; font-weight: bold; font-size: 20px;">--</span></div>
-              <div id="mpp-verdict" style="display: none; font-size: 20px; font-family: 'Press Start 2P'; padding: 20px; border: 6px solid; text-shadow: 3px 3px 0 #000;"></div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-    <div id="mpp-confetti" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 1000; display: none;"></div>
-  </div>
-  <!-- ══════════ CLUSTERS (MUSEUM LEVEL ENGINE) ══════════ -->
-  <div id="screen-clusters" class="section-screen">
-    <!-- HUD -->
-    <div id="cl-hud">
-      <button class="cl-back" onclick="goToMenu()">◀ MENU</button>
-      <div class="cl-title">07 ▶ FORMATIONS & CLUSTERS — EL MUSEO</div>
-      <div class="cl-bar-wrap">
-        <div id="cl-bar"></div>
+      <div id="mpp-confetti"
+        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 1000; display: none;">
       </div>
-      <div class="cl-controls">PROGRESO: <span id="cl-prog">0%</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════ CLUSTERS ══════════ -->
+  <div id="screen-clusters" class="section-screen screen">
+    <!-- HUD -->
+    <div id="mcl-hud">
+      <span class="mcl-title">07 ▶ MUSEUM OF FORMATIONS & CLUSTERS</span>
+      <div class="mcl-bar-wrap">
+        <div id="mcl-bar"></div>
+      </div>
+      <button class="mcl-back-btn" onclick="goToMenu()">◀ MENU</button>
+      <span class="mcl-controls">← → MOVER</span>
     </div>
 
     <!-- Viewport -->
-    <div id="cl-viewport">
-      <div id="cl-bg"></div>
-      <div id="cl-world">
-        <div class="cl-floor"></div>
+    <div id="mcl-viewport">
+      <div id="mcl-bg"></div>
+      <div id="mcl-world">
+        <div class="mcl-floor"></div>
+        <canvas id="mcl-canvas" width="152" height="310"></canvas>
+        <div id="mcl-ball"></div>
 
-        <!-- ── EXHIBIT 1 (15%-35%): Jugadores ── -->
-        <div class="cl-card" id="cl-card-1" style="width:780px;">
-          <div class="cl-card-title">🏛️ EXHIBICIÓN A: K-MEANS (k=4) — SEGMENTACIÓN JUGADORES</div>
-          <img src="graphs/cluster_players.png" alt="Cluster Jugadores">
-          <div class="cl-card-tech">
-            <strong>Algoritmo No Supervisado:</strong> Mapeamos la Posición Media (X) vs Disparos Acumulados. El modelo separó 4 grupos: desde Predadores de Área (Alta X/Tiros) hasta Zagueros de Transición.
+        <!-- Clúster 1: Jugadores (Trigger 15% - 35%) -->
+        <div class="mcl-card" id="mcl-card-1">
+          <div class="mcl-card-left">
+            <img src="graphs/cluster_players.png" alt="Cluster Jugadores">
           </div>
-          <div class="cl-card-insight">
-            💡 <strong>INSIGHT:</strong> Busca jugadores en el Cluster Medio con anomalías de tiros. Son los "Moneyball Playmakers", creadores con llegada masiva que el mercado subestima.
-          </div>
-        </div>
-
-        <!-- ── EXHIBIT 2 (40%-60%): Equipos ── -->
-        <div class="cl-card" id="cl-card-2" style="width:780px;">
-          <div class="cl-card-title">🏛️ EXHIBICIÓN B: K-MEANS (k=3) — SEGMENTACIÓN EQUIPOS</div>
-          <img src="graphs/cluster_teams.png" alt="Cluster Equipos">
-          <div class="cl-card-tech">
-            <strong>Aristocracia vs Riesgo:</strong> Cruzamos Club ELO Rating vs xPts generados. El resultado: 3 bloques indiscutibles (Élite, Medio y Riesgo). Separa la jerarquía real del ruido de la tabla.
-          </div>
-          <div class="cl-card-insight">
-            💡 <strong>INSIGHT:</strong> Cuidado con los "Gigantes de Papel" (ELO alto, xPts bajo). Son equipos famosos en colapso táctico; objetivos primarios para apuestas en contra.
+          <div class="mcl-card-right">
+            <h2>◀ K-MEANS: SEGMENTACIÓN JUGADORES ▶</h2>
+            <div class="mcl-desc-box">
+              <strong>Clusters Descifrados:</strong> Empleamos un algoritmo K-Means alimentándolo con la `Posición Media
+              en Campo X` y sus `Disparos Acumulados`. El modelo generó cuatro esferas. El clúster superior derecho
+              agrupa a los predadores de área clásicos, mientras que los zagueros se concentran en zonas defensivas.
+            </div>
+            <div class="mcl-insight-box">
+              <strong>💡 Insight Moneyball:</strong> Un club cazatalentos buscará en el "Cluster Medio" (creadores de
+              juego con alta llegada) que usualmente cuestan mucho menos que los delanteros estrella.
+            </div>
           </div>
         </div>
 
-        <!-- ── EXHIBIT 3 (65%-85%): Juegos ── -->
-        <div class="cl-card" id="cl-card-3" style="width:780px;">
-          <div class="cl-card-title">🏛️ EXHIBICIÓN C: K-MEANS (k=3) — SEGMENTACIÓN JUEGOS</div>
-          <img src="graphs/cluster_matches.png" alt="Cluster Juegos">
-          <div class="cl-card-tech">
-            <strong>Dominio Táctico vs Goles:</strong> Desciframos que una superioridad táctica bruta no garantiza lluvia de goles. El modelo dibuja clústeres no lineales de eficiencia.
+        <!-- Clúster 2: Equipos (Trigger 40% - 60%) -->
+        <div class="mcl-card" id="mcl-card-2">
+          <div class="mcl-card-left">
+            <img src="graphs/cluster_teams.png" alt="Cluster Equipos">
           </div>
-          <div class="cl-card-insight">
-            💡 <strong>INSIGHT:</strong> Si hay asimetría táctica total pero pocos goles, el rival ha optado por Bloque Bajo Extremo. Apuesta a <strong>Under 2.5 Goles</strong>.
+          <div class="mcl-card-right">
+            <h2>◀ K-MEANS: SEGMENTACIÓN EQUIPOS ▶</h2>
+            <div class="mcl-desc-box">
+              <strong>Clusters Descifrados:</strong> Al enfrentar al `Club ELO Rating` frente a los `Puntos Esperados
+              (xPts)`, particionamos a los 20 participantes en tres bloques: Élite, Medio y Riesgo. Esto separa la
+              aristocracia europea de los equipos que luchan por la permanencia.
+            </div>
+            <div class="mcl-insight-box">
+              <strong>💡 Gigantes de Papel:</strong> Cuidado con el cluster "ELO Alto - xPts Bajo". Son equipos con
+              historia pero en crisis táctica, objetivos perfectos para apuestas en su contra.
+            </div>
           </div>
         </div>
 
-        <!-- Player & Ball -->
-        <canvas id="cl-canvas" width="152" height="310"></canvas>
-        <div id="cl-ball"></div>
-
-        <!-- Final card -->
-        <div id="cl-final-card">
-          <span class="final-line1">¡Exhibición Completada — Los Clústeres han Revelado el Orden Oculto!</span>
-          <span class="final-line2">AHORA VAMOS A LAS CONCLUSIONES FINALES DE NUESTRA INVESTIGACIÓN.</span>
+        <!-- Clúster 3: Juegos (Trigger 65% - 85%) -->
+        <div class="mcl-card" id="mcl-card-3">
+          <div class="mcl-card-left">
+            <img src="graphs/cluster_matches.png" alt="Cluster Juegos">
+          </div>
+          <div class="mcl-card-right">
+            <h2>◀ K-MEANS: SEGMENTACIÓN JUEGOS ▶</h2>
+            <div class="mcl-desc-box">
+              <strong>Clusters Descifrados:</strong> Mapeamos el `Tactical Dominance` contra Goles Totales. La IA
+              demostró
+              que un dominio táctico absoluto no garantiza más goles, revelando patrones de defensa extrema.
+            </div>
+            <div class="mcl-insight-box">
+              <strong>💡 Under 2.5:</strong> Si el modelo predice mucha asimetría táctica pero pocos goles previos, los
+              equipos dominados optan por bloque bajo, haciendo del "Under 2.5" una apuesta ganadora.
+            </div>
+          </div>
         </div>
-        <!-- End buttons -->
-        <div id="cl-end-btns">
-          <button class="intro-nav-btn" onclick="goToMenu()">◀ VOLVER AL MENÚ</button>
-          <button class="intro-nav-btn next-btn" onclick="ballTransition('conclusions')">CONCLUSIONES ▶</button>
+
+        <!-- Final Nivel (90% - 100%) -->
+        <div id="mcl-final-card">
+          <h2 style="color:var(--gd); font-size:18px; text-shadow:3px 3px 0 #000; margin-bottom:20px;">EXHIBICIÓN
+            COMPLETA</h2>
+          <p style="color:var(--wh); font-size:11px; margin-bottom:30px; background: rgba(0,0,0,0.4); padding: 10px;">
+            Has recorrido la galería de datos de la Premier League.<br>Ahora concluyamos con la transmisión final.
+          </p>
+          <div style="display:flex; gap:15px; justify-content:center;">
+            <button class="mcl-back-btn" onclick="goToMenu()">◀ MENÚ PRINCIPAL</button>
+            <button class="mcl-back-btn" style="background:var(--gd); color:#000;"
+              onclick="ballTransition('conclusions')">CONCLUSIONES ▶</button>
+          </div>
         </div>
 
-      </div><!-- world -->
-    </div><!-- viewport -->
-  </div><!-- screen-clusters -->
-  <!-- ══════════ TV BROADCAST ══════════ -->
-  <div id="screen-conclusions" class="section-screen">
-    <div class="section-header">
-      <h1>08 ▶ TV BROADCAST 📺</h1>
-      <button class="back-btn" onclick="goToMenu()">◀ MENU</button>
+      </div>
     </div>
-    <div class="section-content">
-      <div class="tv-frame">
-        <div class="tv-top-bar">
-          <div class="tv-channel-bug">📺 SKY ML SPORTS</div>
-          <div class="tv-show-title">THE PREMIER PREDICTOR SHOW — SEASON FINALE</div>
-        </div>
-        <div class="tv-studio">
-          <!-- Presentador sprite on chair (CSS Grid + absolute positioning) -->
-          <div class="anchor-area">
-            <div class="presentador-speech-bubble">
-              ¡Qué tal familia futbolera! Si estás sintonizando y los números de atrás te parecen lenguaje alienígena,
-              no te preocupes, apaga la calculadora y ponte los guayos que aquí en tu noticiero de confianza te
-              traducimos qué carajos descubrió esta super-computadora sobre la mismísima y todopoderosa Premier League!
-            </div>
-            <div class="presentador"></div>
-            <div class="anchor-caption">DATA SCIENTIST</div>
-          </div>
-          <!-- News screen: CSS Grid forcing text into the TV screen rectangle -->
-          <div class="news-screen">
-            <div>
-              <div class="news-headline">🚨 1. LA GRAVEDAD FUNCIONA EN LA TIERRA</div>
-              <div class="news-text">El Teorema de Pitágoras delata que el xG decaerá por precipicio a 30 metros. A
-                construir juego hasta la zona de quema-ropa donde el Random Forest no miente.</div>
-            </div>
-            <div>
-              <div class="news-headline">⚡ 2. HUMILDAD ANTE UNA REGRESIÓN ESTADÍSTICA</div>
-              <div class="news-text">Al decidir quién se llevaba los 3 puntos apostando plata... El silbataje en frío de
-                la Regresión Logística L2 aplastó a Redes Neuronales. Simple is beautiful!</div>
-            </div>
-            <div>
-              <div class="news-headline">🔭 3. EL FOOTYSTATS TÁCTICO ES ORO EN POLVO</div>
-              <div class="news-text">Inyectar Puntos Esperados (xPts) y Forma base destrabó a colosos antes de saltar al
-                campo. La justicia empírica destruye los "milagros" deportivos.</div>
-            </div>
-            <div>
-              <div class="news-headline">⚽ 4. LA SOLEDAD DEL CAOS (BTTS)</div>
-              <div class="news-text">La Premier está plagada de pánico defensivo. Por mucho fútbol bonito, si no
-                perteneces al Clúster Élite, la táctica dictamina cerrarse atrás y agrupar.</div>
-            </div>
-          </div>
-        </div>
-        <div class="lower-third">
-          <div class="lt-bug">BREAKING</div>
-          <div class="lt-ticker-wrap">
-            <div class="lt-ticker">
-              <span>⚽ 1. LA GRAVEDAD SIGUE FUNCIONANDO EN LA TIERRA</span>
-              <span>🏆 2. HUMILDAD ANTE UNA REGRESIÓN CON CANAS</span>
-              <span>📊 3. EL FOOTYSTATS TÁCTICO ES ORO EN POLVO</span>
-              <span>🎯 4. LA SOLEDAD DEL CAOS (BTTS)</span>
-              <span>📺 TRANSMITIENDO DIRECTO DESDE EL LABORATORIO DE PREMIER LEAGUE 📺</span>
-            </div>
-          </div>
-        </div>
+  </div>
+  <!-- ══════════ TV BROADCAST ══════════ -->
+  <div id="screen-conclusions" class="section-screen screen">
+    <!-- HUD -->
+    <div id="mcn-hud">
+      <span class="mcn-title">08 ▶ CONCLUSIONS & PRESS ROOM</span>
+      <div class="mcn-bar-wrap">
+        <div id="mcn-bar"></div>
       </div>
-      <div
-        style="border: 2px solid var(--cy); padding: 20px; border-radius: 8px; box-shadow: 4px 4px 0 #000; background: rgba(0,0,0,0.8); margin-bottom: 30px; position: relative;">
-        <h2
-          style="color:var(--cy); font-size:clamp(12px, 2vw, 18px); text-shadow: 2px 2px 0 #000; margin-top: 0; margin-bottom: 20px; border-bottom: 2px dashed var(--cy); padding-bottom: 10px;">
-          ◀ 🔬 VISIÓN DE LABORATORIO ▶
-        </h2>
-        <ul
-          style="font-size: clamp(8px, 1.4vw, 11px); line-height: 1.8; color: var(--wh); list-style-type: none; padding-left: 0;">
-          <li style="margin-bottom: 15px;">
-            <strong style="color:var(--gd);">[1] Rolling Averages Dinámicos Geométricos Computacionales:</strong>
-            Integrar en un API de video computer-vision los promedios de metros de adelantamiento de las defensas y la
-            densidad de presión sobre el balón. Este nivel espacial trituraría definitivamente los márgenes de ruido
-            estocástico del Match Predictor actual.
-          </li>
-          <li>
-            <strong style="color:var(--gd);">[2] Grafos Neuronales Espaciales (GNNs) para Redes de Pases:</strong>
-            Reconstruir el entramado del campo modelando el juego como un Grafo. Asignando nodos a jugadores y aristas
-            ponderadas a sus pases, una GNN descubriría topologías críticas y sub-estrategias de flujos de posesión,
-            revelando la resiliencia pura de un equipo ante el corte de su principal Hub.
-          </li>
-        </ul>
-      </div>
+      <button class="mcl-back-btn" onclick="goToMenu()">◀ MENU</button>
+      <span class="mcn-controls">← → MOVER</span>
+    </div>
 
-      <button onclick="goToOutro()"
-        style="border: 4px inset var(--rd); background: #111; padding: 20px 30px; font-size: clamp(9px, 1.4vw, 12px); font-family: 'Press Start 2P', monospace; text-shadow: 2px 2px 0 #000; color: var(--wh); width: 100%; transition: all 0.3s; box-shadow: 6px 6px 0 var(--red); cursor: pointer; text-align: center;">
-        ¡ESO ES TODO DESDE NUESTRO LABORATORIO DE DATOS!<br><br>
-        <span style="color:var(--gd); font-size: 1.3em;">▶▶▶ REGRESAMOS A LOS ESTUDIOS CENTRALES ⚽</span>
-      </button>
+    <!-- Viewport -->
+    <div id="mcn-viewport">
+      <div id="mcn-bg"></div>
+      <div id="mcn-world">
+        <div class="mcn-floor"></div>
+        <canvas id="mcn-canvas" width="152" height="310"></canvas>
+        <div id="mcn-ball"></div>
+
+        <!-- 15% - 55%: TV Broadcast Overlay -->
+        <div id="mcn-broadcast-overlay">
+          <div class="tv-frame" style="transform: scale(0.9); transform-origin: center;">
+            <div class="tv-top-bar">
+              <div class="tv-channel-bug">📺 SKY ML SPORTS</div>
+              <div class="tv-show-title">THE PREMIER PREDICTOR SHOW — SEASON FINALE</div>
+            </div>
+            <div class="tv-studio">
+              <div class="anchor-area">
+                <div class="presentador-speech-bubble">
+                  ¡Qué tal familia futbolera! Si estás sintonizando y los números de atrás te parecen lenguaje
+                  alienígena, no te preocupes, apaga la calculadora y ponte los guayos que aquí te traducimos qué
+                  carajos
+                  descubrió esta super-computadora sobre la todopoderosa Premier League!
+                </div>
+                <div class="presentador"></div>
+                <div class="anchor-caption">DATA SCIENTIST</div>
+              </div>
+              <div class="news-screen"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 15px; transform: translateY(-1px);">
+                <div>
+                  <div class="news-headline" style="font-size: 10px; color: var(--gd); margin-bottom: 8px;">🚨 1. LA
+                    GRAVEDAD FUNCIONA EN LA TIERRA</div>
+                  <div class="news-text" style="font-size: 9px; color: #eee; line-height: 1.5;">El Teorema de Pitágoras
+                    delata que el xG decaerá por precipicio a 30 metros. A construir juego hasta la zona de quema-ropa
+                    donde el Random Forest no miente.</div>
+                </div>
+                <div>
+                  <div class="news-headline" style="font-size: 10px; color: var(--gd); margin-bottom: 8px;">⚡ 2.
+                    HUMILDAD ANTE UNA REGRESIÓN</div>
+                  <div class="news-text" style="font-size: 9px; color: #eee; line-height: 1.5;">Al decidir quién se
+                    llevaba los 3 puntos... El silbataje en frío de la Regresión Logística L2 aplastó a Redes
+                    Neuronales. Simple is beautiful!</div>
+                </div>
+                <div>
+                  <div class="news-headline" style="font-size: 10px; color: var(--gd); margin-bottom: 8px;">🔭 3. EL
+                    FOOTYSTATS TÁCTICO ES ORO</div>
+                  <div class="news-text" style="font-size: 9px; color: #eee; line-height: 1.5;">Inyectar Puntos
+                    Esperados (xPts) y Forma base destrabó a colosos antes de saltar al campo. La justicia empírica
+                    destruye los "milagros" deportivos.</div>
+                </div>
+                <div>
+                  <div class="news-headline" style="font-size: 10px; color: var(--gd); margin-bottom: 8px;">⚽ 4. LA
+                    SOLEDAD DEL CAOS (BTTS)</div>
+                  <div class="news-text" style="font-size: 9px; color: #eee; line-height: 1.5;">La Premier está plagada
+                    de pánico defensivo. Por mucho fútbol bonito, si no pertenececes al Clúster Élite, la táctica
+                    dictamina cerrarse atrás.</div>
+                </div>
+              </div>
+            </div>
+            <div class="lower-third">
+              <div class="lt-bug">BREAKING</div>
+              <div class="lt-ticker-wrap">
+                <div class="lt-ticker">
+                  <span>⚽ 1. LA GRAVEDAD SIGUE FUNCIONANDO EN LA TIERRA</span>
+                  <span>🏆 2. HUMILDAD ANTE UNA REGRESIÓN CON CANAS</span>
+                  <span>📊 3. EL FOOTYSTATS TÁCTICO ES ORO EN POLVO</span>
+                  <span>🎯 4. LA SOLEDAD DEL CAOS (BTTS)</span>
+                  <span>📺 TRANSMITIENDO DIRECTO DESDE EL LABORATORIO DE PREMIER LEAGUE 📺</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 60% - 80%: Recommendations -->
+        <div class="mcn-card" id="mcn-card-future" style="width:85vw; max-width:900px; padding:40px;">
+          <h2
+            style="color:var(--cy); font-size:14px; text-shadow: 2px 2px 0 #000; margin-bottom: 25px; border-bottom: 2px dashed var(--cy); padding-bottom: 15px; text-align: center;">
+            ◀ 🔬 VISIÓN DE LABORATORIO: CIENCIA DE DATOS 2026/27 ▶
+          </h2>
+          <ul style="font-size: 10px; line-height: 1.8; color: var(--wh); list-style-type: none; padding-left: 0;">
+            <li style="margin-bottom: 25px;">
+              <strong style="color:var(--gold); display:block; margin-bottom:8px;">[1] ROLLING AVERAGES DINÁMICOS
+                GEOMÉTRICOS:</strong>
+              Incrementar el dominio del Modelo Binario integrando un API de video computer-vision. Al medir promedios
+              de metros de adelantamiento defensivo y densidad de presión sobre el balón, trituraríamos los márgenes de
+              ruido estocástico del Match Predictor actual, logrando un estado analítico absoluto.
+            </li>
+            <li>
+              <strong style="color:var(--gold); display:block; margin-bottom:8px;">[2] GRAFOS NEURONALES ESPACIALES
+                (GNNs):</strong>
+              Reconstruir el entramado dinámico del campo modelando el juego como un Grafo. Asignando nodos a jugadores
+              y aristas ponderadas a sus pases, una GNN descubriría topologías críticas y sub-estrategias de flujos de
+              control. Esto revelaría la resiliencia pura de un equipo ante el corte de su principal "Hub".
+            </li>
+          </ul>
+        </div>
+
+        <!-- Final Message (90% - 100%) -->
+        <div id="mcn-final-card">
+          <h2 style="color:var(--gold); font-size:16px; margin-bottom:15px; text-shadow:2px 2px 0 #000;">FIN DE LA
+            TRANSMISIÓN</h2>
+          <p
+            style="color:var(--wh); font-size:10px; line-height:1.6; font-style:italic; margin-bottom:30px; background: rgba(0,0,0,0.5); padding: 10px;">
+            "¡Eso es todo por hoy desde nuestro laboratorio de datos!<br>Regresamos a los estudios centrales."
+          </p>
+          <div style="display:flex; gap:15px; justify-content:center;">
+            <button class="mcn-nav-btn" onclick="goToMenu()">◀ MENÚ PRINCIPAL</button>
+            <button class="mcn-nav-btn parpadeo" id="btn-secret-final" onclick="goToOutro()">DESPEDIDA FINAL ▶</button>
+          </div>
+        </div>
+
+      </div>
     </div>
   </div>
 
@@ -5288,7 +6264,8 @@
     </div>
 
     <!-- Texto y botón al fondo (justify-content:flex-end en #screen-outro) -->
-    <p class="outro-message" style="position:relative;z-index:6">¡GRACIAS POR JUGAR!<br><br>EL MODELO HA HABLADO...<br>Y
+    <p class="outro-message" style="position:relative;z-index:6">¡GRACIAS POR JUGAR!<br><br>EL MODELO HA
+      HABLADO...<br>Y
       BET365 TIEMBLA. 🤑</p>
     <p class="outro-credits" style="position:relative;z-index:6">
       PREMIER LEAGUE PREDICTOR 95 — ML CHAMPIONSHIP EDITION<br>
@@ -5296,7 +6273,8 @@
       TALLER 2 — MACHINE LEARNING I — 2026<br>
       UNIVERSIDAD EXTERNADO DE COLOMBIA
     </p>
-    <button class="return-menu-btn" onclick="goToMenu()" style="position:relative;z-index:6">▶ INSERT COIN TO PLAY AGAIN
+    <button class="return-menu-btn" onclick="goToMenu()" style="position:relative;z-index:6">▶ INSERT COIN TO PLAY
+      AGAIN
       ◀</button>
   </div>
 
@@ -6783,7 +7761,31 @@
     const sScr = document.getElementById('screen-start');
     if (sScr) sScr.onclick = () => { if (currentScreen === 'start') window.startApp(); };
 
+    /* ─── Hover Preview for Menu ─── */
+    const _btnTargets = {
+      'intro': './assets/Stadium16.jpg',
+      'eda': './assets/CampoV2.png',
+      'xg-model': './assets/esc_museo.png',
+      'xg-predictor': './assets/CampoV2.png',
+      'match-model': './assets/Banquillo16.png',
+      'match-predictor': './assets/Stadium16.jpg',
+      'clusters': './assets/esc_museo.png',
+      'conclusions': './assets/esc_prensa.png'
+    };
+
     document.querySelectorAll('.menu-btn').forEach(b => {
+      b.addEventListener('mouseenter', () => {
+        const target = b.getAttribute('data-target');
+        const preview = document.getElementById('tv-preview');
+        if (preview && _btnTargets[target]) {
+          preview.src = _btnTargets[target];
+          preview.classList.add('visible');
+        }
+      });
+      b.addEventListener('mouseleave', () => {
+        const preview = document.getElementById('tv-preview');
+        if (preview) preview.classList.remove('visible');
+      });
       b.onclick = () => ballTransition(b.dataset.target);
     });
 
@@ -7740,26 +8742,26 @@
         { start: MMM_LEVEL_W * 0.45, end: MMM_LEVEL_W * 0.55, cardId: 'mmmc-chart' },
         { start: MMM_LEVEL_W * 0.61, end: MMM_LEVEL_W * 0.71, cardId: 'mmmc-logreg' },
         { start: MMM_LEVEL_W * 0.75, end: MMM_LEVEL_W * 0.85, cardId: 'mmmc-champion' },
-        { start: MMM_LEVEL_W * 0.86, end: MMM_LEVEL_W,        cardId: 'mmm-final-card' }
+        { start: MMM_LEVEL_W * 0.86, end: MMM_LEVEL_W, cardId: 'mmm-final-card' }
       ];
 
       /* DOM */
-      const mCanvas   = document.getElementById('mmm-canvas');
-      const mBall     = document.getElementById('mmm-ball');
-      const mBg       = document.getElementById('mmm-bg');
-      const mWorld    = document.getElementById('mmm-world');
+      const mCanvas = document.getElementById('mmm-canvas');
+      const mBall = document.getElementById('mmm-ball');
+      const mBg = document.getElementById('mmm-bg');
+      const mWorld = document.getElementById('mmm-world');
       const mViewport = document.getElementById('mmm-viewport');
-      const mBar      = document.getElementById('mmm-bar');
-      const mFinal    = document.getElementById('mmm-final-card');
-      const mEndBtns  = document.getElementById('mmm-end-btns');
+      const mBar = document.getElementById('mmm-bar');
+      const mFinal = document.getElementById('mmm-final-card');
+      const mEndBtns = document.getElementById('mmm-end-btns');
 
       if (!mCanvas) return;
       const mCtx = mCanvas.getContext('2d');
 
       /* Sprites */
-      const mImgIdle  = new Image(); mImgIdle.src  = './assets/jugador_secciones.png';
+      const mImgIdle = new Image(); mImgIdle.src = './assets/jugador_secciones.png';
       const mImgRight = new Image(); mImgRight.src = './assets/sprite_derecha.png';
-      const mImgLeft  = new Image(); mImgLeft.src  = './assets/sprites_izquierda.png';
+      const mImgLeft = new Image(); mImgLeft.src = './assets/sprites_izquierda.png';
 
       /* State */
       let mPX = 100, mCamX = 0, mVW = 0;
@@ -7770,14 +8772,14 @@
       function mResize() {
         if (!mViewport) return;
         mVW = mViewport.clientWidth;
-        mBg.style.width  = MMM_LEVEL_W + 'px';
+        mBg.style.width = MMM_LEVEL_W + 'px';
         mWorld.style.width = MMM_LEVEL_W + 'px';
       }
 
       function mOnKey(ev, down) {
         if (!mActive) return;
         mKeys[ev.key] = down;
-        if (['ArrowLeft','ArrowRight',' '].includes(ev.key)) ev.preventDefault();
+        if (['ArrowLeft', 'ArrowRight', ' '].includes(ev.key)) ev.preventDefault();
       }
       document.addEventListener('keydown', ev => mOnKey(ev, true));
       document.addEventListener('keyup', ev => mOnKey(ev, false));
@@ -7785,12 +8787,12 @@
       function mDraw() {
         mCtx.clearRect(0, 0, MMM_CW, MMM_CH);
         if (mDir === 'idle') {
-          if (mImgIdle.complete) mCtx.drawImage(mImgIdle, 0, 0, mImgIdle.naturalWidth, mImgIdle.naturalHeight, (MMM_CW-136)/2, MMM_CH-308, 136, 308);
+          if (mImgIdle.complete) mCtx.drawImage(mImgIdle, 0, 0, mImgIdle.naturalWidth, mImgIdle.naturalHeight, (MMM_CW - 136) / 2, MMM_CH - 308, 136, 308);
         } else {
           const frames = mDir === 'right' ? MMM_FRAMES.right : MMM_FRAMES.left;
           const f = frames[mFIdx % frames.length];
           const sheet = mDir === 'right' ? mImgRight : mImgLeft;
-          if (sheet.complete) mCtx.drawImage(sheet, f.sx, f.sy, f.sw, f.sh, (MMM_CW-f.sw)/2, MMM_CH-f.sh, f.sw, f.sh);
+          if (sheet.complete) mCtx.drawImage(sheet, f.sx, f.sy, f.sw, f.sh, (MMM_CW - f.sw) / 2, MMM_CH - f.sh, f.sw, f.sh);
         }
       }
 
@@ -7861,8 +8863,8 @@
         mReachedEnd = false;
         // Reset all cards
         MMM_TRIGGERS.forEach(z => {
-            const el = document.getElementById(z.cardId);
-            if(el) el.classList.remove('visible');
+          const el = document.getElementById(z.cardId);
+          if (el) el.classList.remove('visible');
         });
         if (mFinal) { mFinal.classList.remove('visible'); mFinal.style.pointerEvents = 'none'; }
         if (mEndBtns) { mEndBtns.classList.remove('visible'); mEndBtns.style.pointerEvents = 'none'; }
@@ -7894,6 +8896,366 @@
 
 
     /* ═══════════════════════════════════════════
+       MCL LEVEL ENGINE — MUSEUM CLUSTERS
+    ═══════════════════════════════════════════ */
+    (function () {
+      const MCL_LEVEL_W = 3000;
+      const MCL_SPEED = 7;
+      const MCL_CW = 152, MCL_CH = 310;
+      const MCL_FRAME_SPEED = 8;
+
+      const MCL_FRAMES = {
+        right: [{ sx: 0, sy: 0, sw: 141, sh: 289 }, { sx: 141, sy: 0, sw: 139, sh: 289 }, { sx: 280, sy: 0, sw: 139, sh: 289 }],
+        left: [{ sx: 0, sy: 0, sw: 142, sh: 290 }, { sx: 142, sy: 0, sw: 141, sh: 290 }, { sx: 283, sy: 0, sw: 142, sh: 290 }]
+      };
+
+      const MCL_TRIGGERS = [
+        { start: MCL_LEVEL_W * 0.08, end: MCL_LEVEL_W * 0.28, cardId: 'mcl-card-1' },
+        { start: MCL_LEVEL_W * 0.33, end: MCL_LEVEL_W * 0.53, cardId: 'mcl-card-2' },
+        { start: MCL_LEVEL_W * 0.58, end: MCL_LEVEL_W * 0.78, cardId: 'mcl-card-3' },
+        { start: MCL_LEVEL_W * 0.85, end: MCL_LEVEL_W, cardId: 'mcl-final-card' }
+      ];
+
+      /* DOM */
+      const mCanvas = document.getElementById('mcl-canvas');
+      const mBall = document.getElementById('mcl-ball');
+      const mBg = document.getElementById('mcl-bg');
+      const mWorld = document.getElementById('mcl-world');
+      const mViewport = document.getElementById('mcl-viewport');
+      const mBar = document.getElementById('mcl-bar');
+      const mFinal = document.getElementById('mcl-final-card');
+      const mEndBtns = document.getElementById('mcl-end-btns');
+
+      if (!mCanvas) return;
+      const mCtx = mCanvas.getContext('2d');
+
+      /* Sprites */
+      const mImgIdle = new Image(); mImgIdle.src = './assets/jugador_secciones.png';
+      const mImgRight = new Image(); mImgRight.src = './assets/sprite_derecha.png';
+      const mImgLeft = new Image(); mImgLeft.src = './assets/sprites_izquierda.png';
+
+      /* State */
+      let mPX = 100, mCamX = 0, mVW = 0;
+      let mFIdx = 0, mFTick = 0, mDir = 'idle';
+      let mKeys = {}, mRaf = null, mActive = false;
+      let mBAngle = 0, mReachedEnd = false;
+
+      function mResize() {
+        if (!mViewport) return;
+        mVW = mViewport.clientWidth;
+        mBg.style.width = MCL_LEVEL_W + 'px';
+        mWorld.style.width = MCL_LEVEL_W + 'px';
+      }
+
+      function mOnKey(ev, down) {
+        if (!mActive) return;
+        mKeys[ev.key] = down;
+        if (['ArrowLeft', 'ArrowRight', ' '].includes(ev.key)) ev.preventDefault();
+      }
+      document.addEventListener('keydown', ev => mOnKey(ev, true));
+      document.addEventListener('keyup', ev => mOnKey(ev, false));
+
+      function mDraw() {
+        mCtx.clearRect(0, 0, MCL_CW, MCL_CH);
+        if (mDir === 'idle') {
+          if (mImgIdle.complete) mCtx.drawImage(mImgIdle, 0, 0, mImgIdle.naturalWidth, mImgIdle.naturalHeight, (MCL_CW - 136) / 2, MCL_CH - 308, 136, 308);
+        } else {
+          const frames = mDir === 'right' ? MCL_FRAMES.right : MCL_FRAMES.left;
+          const f = frames[mFIdx % frames.length];
+          const sheet = mDir === 'right' ? mImgRight : mImgLeft;
+          if (sheet.complete) mCtx.drawImage(sheet, f.sx, f.sy, f.sw, f.sh, (MCL_CW - f.sw) / 2, MCL_CH - f.sh, f.sw, f.sh);
+        }
+      }
+
+      function mApply() {
+        mCamX = Math.max(0, Math.min(MCL_LEVEL_W - mVW, mPX - mVW * 0.3));
+        mWorld.style.transform = `translateX(${-mCamX}px)`;
+        mBg.style.transform = `translateX(${-mCamX * 0.3}px)`;
+        mCanvas.style.left = mPX + 'px';
+
+        let bOff = MCL_CW / 2 - 18;
+        if (mDir === 'right') bOff += 40;
+        else if (mDir === 'left') bOff -= 35;
+        mBall.style.left = (mPX + bOff) + 'px';
+
+        if (mDir !== 'idle') {
+          mBAngle += (mDir === 'right' ? 8 : -8);
+          mBall.style.transform = `rotate(${mBAngle}deg)`;
+        }
+        if (mBar) mBar.style.width = Math.min(100, (mPX / MCL_LEVEL_W) * 100) + '%';
+      }
+
+      function mEvalTriggers() {
+        MCL_TRIGGERS.forEach(z => {
+          const inside = mPX >= z.start && mPX <= z.end;
+          const el = document.getElementById(z.cardId);
+          if (!el) return;
+
+          if (z.cardId === 'mcl-final-card') {
+            if (inside && !el.classList.contains('visible')) {
+              // Centrado en cámara para el final (como funcionó bien)
+              el.style.left = (mCamX + mVW * 0.5) + 'px';
+              el.classList.add('visible');
+              mReachedEnd = true;
+            }
+            return;
+          }
+
+          if (inside && !el.classList.contains('visible')) {
+            // Exhibits: 65% del viewport (frente al jugador)
+            el.style.left = (mCamX + mVW * 0.65) + 'px';
+            el.classList.add('visible');
+          } else if (!inside && el.classList.contains('visible')) {
+            el.classList.remove('visible');
+          }
+        });
+      }
+
+      function mLoop() {
+        if (!mActive) return;
+
+        let moving = false;
+        const goR = mKeys['ArrowRight'] || mKeys['d'] || mKeys['D'];
+        const goL = mKeys['ArrowLeft'] || mKeys['a'] || mKeys['A'];
+
+        if (goR) { mPX += MCL_SPEED; mDir = 'right'; moving = true; }
+        else if (goL) { mPX -= MCL_SPEED; mDir = 'left'; moving = true; }
+        else { mDir = 'idle'; }
+
+        mPX = Math.max(0, Math.min(MCL_LEVEL_W - 150, mPX));
+
+        if (moving) {
+          mFTick++;
+          if (mFTick >= MCL_FRAME_SPEED) { mFTick = 0; mFIdx++; }
+        } else {
+          mFIdx = 0; mFTick = 0;
+        }
+
+        mApply();
+        mEvalTriggers();
+        mDraw();
+        mRaf = requestAnimationFrame(mLoop);
+      }
+
+      function mStart() {
+        mActive = true; mPX = 100; mCamX = 0; mFIdx = 0; mFTick = 0; mDir = 'idle'; mBAngle = 0; mKeys = {};
+        mReachedEnd = false;
+        MCL_TRIGGERS.forEach(z => {
+          const el = document.getElementById(z.cardId);
+          if (el) el.classList.remove('visible');
+        });
+        if (mFinal) mFinal.classList.remove('visible');
+        if (mEndBtns) mEndBtns.classList.remove('visible');
+        mResize(); mApply(); mDraw();
+        mRaf = requestAnimationFrame(mLoop);
+      }
+
+      function mStop() {
+        mActive = false;
+        if (mRaf) cancelAnimationFrame(mRaf);
+        mKeys = {};
+      }
+
+      const _mclPrev = showScreen;
+      showScreen = function (name) {
+        _mclPrev(name);
+        if (name === 'clusters') {
+          mStart();
+        } else {
+          mStop();
+        }
+      };
+
+      window.addEventListener('resize', () => { if (mActive) mResize(); });
+      mImgIdle.onload = () => { if (mActive) mDraw(); };
+      mImgRight.onload = () => { if (mActive) mDraw(); };
+      mImgLeft.onload = () => { if (mActive) mDraw(); };
+    })();
+
+
+    /* ═══════════════════════════════════════════
+       MCN LEVEL ENGINE — PRESS ROOM CONCLUSIONS
+    ═══════════════════════════════════════════ */
+    (function () {
+      const MCN_LEVEL_W = 2800;
+      const MCN_SPEED = 7;
+      const MCN_CW = 152, MCN_CH = 310;
+      const MCN_FRAME_SPEED = 8;
+
+      const MCN_FRAMES = {
+        right: [{ sx: 0, sy: 0, sw: 141, sh: 289 }, { sx: 141, sy: 0, sw: 139, sh: 289 }, { sx: 280, sy: 0, sw: 139, sh: 289 }],
+        left: [{ sx: 0, sy: 0, sw: 142, sh: 290 }, { sx: 142, sy: 0, sw: 141, sh: 290 }, { sx: 283, sy: 0, sw: 142, sh: 290 }]
+      };
+
+      const MCN_TRIGGERS = [
+        { start: MCN_LEVEL_W * 0.15, end: MCN_LEVEL_W * 0.55, cardId: 'mcn-broadcast-overlay' },
+        { start: MCN_LEVEL_W * 0.60, end: MCN_LEVEL_W * 0.80, cardId: 'mcn-card-future' },
+        { start: MCN_LEVEL_W * 0.90, end: MCN_LEVEL_W, cardId: 'mcn-final-card' }
+      ];
+
+      /* DOM */
+      const mCanvas = document.getElementById('mcn-canvas');
+      const mBall = document.getElementById('mcn-ball');
+      const mBg = document.getElementById('mcn-bg');
+      const mWorld = document.getElementById('mcn-world');
+      const mViewport = document.getElementById('mcn-viewport');
+      const mBar = document.getElementById('mcn-bar');
+      const mFinal = document.getElementById('mcn-final-card');
+      const mEndBtns = document.getElementById('mcl-end-btns'); // Reuse if possible but better use dedicated
+      const mEndBtnsNew = document.getElementById('mcn-end-btns');
+
+      if (!mCanvas) return;
+      const mCtx = mCanvas.getContext('2d');
+
+      /* Sprites */
+      const mImgIdle = new Image(); mImgIdle.src = './assets/jugador_secciones.png';
+      const mImgRight = new Image(); mImgRight.src = './assets/sprite_derecha.png';
+      const mImgLeft = new Image(); mImgLeft.src = './assets/sprites_izquierda.png';
+
+      /* State */
+      let mPX = 100, mCamX = 0, mVW = 0;
+      let mFIdx = 0, mFTick = 0, mDir = 'idle';
+      let mKeys = {}, mRaf = null, mActive = false;
+      let mBAngle = 0, mReachedEnd = false;
+
+      function mResize() {
+        if (!mViewport) return;
+        mVW = mViewport.clientWidth;
+        mBg.style.width = MCN_LEVEL_W + 'px';
+        mWorld.style.width = MCN_LEVEL_W + 'px';
+      }
+
+      function mOnKey(ev, down) {
+        if (!mActive) return;
+        mKeys[ev.key] = down;
+        if (['ArrowLeft', 'ArrowRight', ' '].includes(ev.key)) ev.preventDefault();
+      }
+      document.addEventListener('keydown', ev => mOnKey(ev, true));
+      document.addEventListener('keyup', ev => mOnKey(ev, false));
+
+      function mDraw() {
+        mCtx.clearRect(0, 0, MCN_CW, MCN_CH);
+        if (mDir === 'idle') {
+          if (mImgIdle.complete) mCtx.drawImage(mImgIdle, 0, 0, mImgIdle.naturalWidth, mImgIdle.naturalHeight, (MCN_CW - 136) / 2, MCN_CH - 308, 136, 308);
+        } else {
+          const frames = mDir === 'right' ? MCN_FRAMES.right : MCN_FRAMES.left;
+          const f = frames[mFIdx % frames.length];
+          const sheet = mDir === 'right' ? mImgRight : mImgLeft;
+          if (sheet.complete) mCtx.drawImage(sheet, f.sx, f.sy, f.sw, f.sh, (MCN_CW - f.sw) / 2, MCN_CH - f.sh, f.sw, f.sh);
+        }
+      }
+
+      function mApply() {
+        mCamX = Math.max(0, Math.min(MCN_LEVEL_W - mVW, mPX - mVW * 0.3));
+        mWorld.style.transform = `translateX(${-mCamX}px)`;
+        mBg.style.transform = `translateX(${-mCamX * 0.3}px)`;
+        mCanvas.style.left = mPX + 'px';
+
+        let bOff = MCN_CW / 2 - 18;
+        if (mDir === 'right') bOff += 40;
+        else if (mDir === 'left') bOff -= 35;
+        mBall.style.left = (mPX + bOff) + 'px';
+
+        if (mDir !== 'idle') {
+          mBAngle += (mDir === 'right' ? 8 : -8);
+          mBall.style.transform = `rotate(${mBAngle}deg)`;
+        }
+        if (mBar) mBar.style.width = Math.min(100, (mPX / MCN_LEVEL_W) * 100) + '%';
+      }
+
+      function mEvalTriggers() {
+        MCN_TRIGGERS.forEach(z => {
+          const inside = mPX >= z.start && mPX <= z.end;
+          const el = document.getElementById(z.cardId);
+          if (!el) return;
+
+          if (z.cardId === 'mcn-final-card') {
+            if (inside && !el.classList.contains('visible')) {
+              // Centrado en cámara para evitar recortes a la derecha
+              el.style.left = (mCamX + mVW * 0.5) + 'px';
+              el.classList.add('visible');
+              mReachedEnd = true;
+            }
+            return;
+          }
+
+          if (inside && !el.classList.contains('visible')) {
+            // El broadcast se centra, los demás a 65% (frente al jugador)
+            if (z.cardId === 'mcn-broadcast-overlay') {
+              el.style.left = (mCamX + mVW * 0.5) + 'px';
+              mBg.style.filter = 'brightness(0.3) grayscale(0.8)';
+            } else {
+              el.style.left = (mCamX + mVW * 0.65) + 'px';
+            }
+            el.classList.add('visible');
+          } else if (!inside && el.classList.contains('visible')) {
+            el.classList.remove('visible');
+            if (z.cardId === 'mcn-broadcast-overlay') mBg.style.filter = 'brightness(0.6) grayscale(0.2)';
+          }
+        });
+      }
+
+      function mLoop() {
+        if (!mActive) return;
+
+        let moving = false;
+        if (mKeys['ArrowRight']) { mPX += MCN_SPEED; mDir = 'right'; moving = true; }
+        else if (mKeys['ArrowLeft']) { mPX -= MCN_SPEED; mDir = 'left'; moving = true; }
+        else { mDir = 'idle'; }
+
+        mPX = Math.max(0, Math.min(MCN_LEVEL_W - 150, mPX));
+
+        if (moving) {
+          mFTick++;
+          if (mFTick >= MCN_FRAME_SPEED) { mFTick = 0; mFIdx++; }
+        } else {
+          mFIdx = 0; mFTick = 0;
+        }
+
+        mApply();
+        mEvalTriggers();
+        mDraw();
+        mRaf = requestAnimationFrame(mLoop);
+      }
+
+      function mStart() {
+        mActive = true; mPX = 100; mCamX = 0; mFIdx = 0; mFTick = 0; mDir = 'idle'; mBAngle = 0; mKeys = {};
+        mReachedEnd = false;
+        MCN_TRIGGERS.forEach(z => {
+          const el = document.getElementById(z.cardId);
+          if (el) el.classList.remove('visible');
+        });
+        if (mFinal) mFinal.classList.remove('visible');
+        if (mEndBtnsNew) mEndBtnsNew.classList.remove('visible');
+        mResize(); mApply(); mDraw();
+        mRaf = requestAnimationFrame(mLoop);
+      }
+
+      function mStop() {
+        mActive = false;
+        if (mRaf) cancelAnimationFrame(mRaf);
+        mKeys = {};
+      }
+
+      const _mcnPrev = showScreen;
+      showScreen = function (name) {
+        _mcnPrev(name);
+        if (name === 'conclusions') {
+          mStart();
+        } else {
+          mStop();
+        }
+      };
+
+      window.addEventListener('resize', () => { if (mActive) mResize(); });
+      mImgIdle.onload = () => { if (mActive) mDraw(); };
+      mImgRight.onload = () => { if (mActive) mDraw(); };
+      mImgLeft.onload = () => { if (mActive) mDraw(); };
+    })();
+
+
+
+    /* ═══════════════════════════════════════════
        MPP LEVEL ENGINE — MATCH PREDICTOR
     ═══════════════════════════════════════════ */
     (function () {
@@ -7919,25 +9281,25 @@
 
       function mSetup() {
         if (mCanvas) return true;
-        mWorld    = document.getElementById('mpp-world');
+        mWorld = document.getElementById('mpp-world');
         mViewport = document.getElementById('mpp-viewport');
-        mBar      = document.getElementById('mpp-bar');
+        mBar = document.getElementById('mpp-bar');
         mProgText = document.getElementById('mpp-prog');
         mPedestal = document.getElementById('mpp-pedestal');
-        mFinal    = document.getElementById('mpp-final-card');
-        mEndBtns  = document.getElementById('mpp-end-btns');
-        mModal    = document.getElementById('mpp-modal');
-        mCanvas   = document.getElementById('mpp-canvas');
-        mBall     = document.getElementById('mpp-ball');
-        mBg       = document.getElementById('mpp-bg');
+        mFinal = document.getElementById('mpp-final-card');
+        mEndBtns = document.getElementById('mpp-end-btns');
+        mModal = document.getElementById('mpp-modal');
+        mCanvas = document.getElementById('mpp-canvas');
+        mBall = document.getElementById('mpp-ball');
+        mBg = document.getElementById('mpp-bg');
         if (!mCanvas) return false;
         mCtx = mCanvas.getContext('2d');
         return true;
       }
 
-      const mImgIdle  = new Image(); mImgIdle.src  = './assets/jugador_secciones.png';
+      const mImgIdle = new Image(); mImgIdle.src = './assets/jugador_secciones.png';
       const mImgRight = new Image(); mImgRight.src = './assets/sprite_derecha.png';
-      const mImgLeft  = new Image(); mImgLeft.src  = './assets/sprites_izquierda.png';
+      const mImgLeft = new Image(); mImgLeft.src = './assets/sprites_izquierda.png';
 
       let mPX = 100, mCamX = 0, mVW = 0;
       let mFIdx = 0, mFTick = 0, mDir = 'idle';
@@ -7947,14 +9309,14 @@
       function mResize() {
         if (!mSetup() || !mViewport) return;
         mVW = mViewport.clientWidth;
-        if (mBg) mBg.style.width  = MPP_LEVEL_W + 'px';
+        if (mBg) mBg.style.width = MPP_LEVEL_W + 'px';
         if (mWorld) mWorld.style.width = MPP_LEVEL_W + 'px';
       }
 
       function mOnKey(ev, down) {
         if (!mActive || mPaused) return;
         mKeys[ev.key] = down;
-        if (['ArrowLeft','ArrowRight',' '].includes(ev.key)) ev.preventDefault();
+        if (['ArrowLeft', 'ArrowRight', ' '].includes(ev.key)) ev.preventDefault();
       }
       document.addEventListener('keydown', ev => mOnKey(ev, true));
       document.addEventListener('keyup', ev => mOnKey(ev, false));
@@ -7962,12 +9324,12 @@
       function mDraw() {
         mCtx.clearRect(0, 0, MPP_CW, MPP_CH);
         if (mDir === 'idle') {
-          if (mImgIdle.complete) mCtx.drawImage(mImgIdle, 0, 0, mImgIdle.naturalWidth, mImgIdle.naturalHeight, (MPP_CW-136)/2, MPP_CH-308, 136, 308);
+          if (mImgIdle.complete) mCtx.drawImage(mImgIdle, 0, 0, mImgIdle.naturalWidth, mImgIdle.naturalHeight, (MPP_CW - 136) / 2, MPP_CH - 308, 136, 308);
         } else {
           const frames = mDir === 'right' ? MPP_FRAMES.right : MPP_FRAMES.left;
           const f = frames[mFIdx % frames.length];
           const sheet = mDir === 'right' ? mImgRight : mImgLeft;
-          if (sheet.complete) mCtx.drawImage(sheet, f.sx, f.sy, f.sw, f.sh, (MPP_CW-f.sw)/2, MPP_CH-f.sh, f.sw, f.sh);
+          if (sheet.complete) mCtx.drawImage(sheet, f.sx, f.sy, f.sw, f.sh, (MPP_CW - f.sw) / 2, MPP_CH - f.sh, f.sw, f.sh);
         }
       }
 
@@ -7977,7 +9339,7 @@
         mBg.style.transform = `translateX(${-mCamX * 0.4}px)`;
         mCanvas.style.left = mPX + 'px';
 
-        let bOff = MPP_CW / 2 - 14;
+        let bOff = MPP_CW / 2 - 18;
         if (mDir === 'right') bOff += 40;
         else if (mDir === 'left') bOff -= 40;
         mBall.style.left = (mPX + bOff) + 'px';
@@ -8007,8 +9369,8 @@
         if (pct >= 0.90) {
           mFinal.classList.add('visible');
           mEndBtns.classList.add('visible');
-          mFinal.style.left = (mCamX + mVW/2) + 'px';
-          mEndBtns.style.left = (mCamX + mVW/2) + 'px';
+          mFinal.style.left = (mCamX + mVW / 2) + 'px';
+          mEndBtns.style.left = (mCamX + mVW / 2) + 'px';
         } else {
           mFinal.classList.remove('visible');
           mEndBtns.classList.remove('visible');
@@ -8042,10 +9404,10 @@
       }
 
       /* ─── MODEL LOGIC INTEGRATION ─── */
-      window.mppOpenModal = function() { mPaused = true; if (mModal) mModal.style.display = 'flex'; };
-      window.mppCloseModal = function() { mPaused = false; if (mModal) mModal.style.display = 'none'; mRaf = requestAnimationFrame(mLoop); };
+      window.mppOpenModal = function () { mPaused = true; if (mModal) mModal.style.display = 'flex'; };
+      window.mppCloseModal = function () { mPaused = false; if (mModal) mModal.style.display = 'none'; mRaf = requestAnimationFrame(mLoop); };
 
-      window.mppUpdateTeam = function(side) {
+      window.mppUpdateTeam = function (side) {
         const select = document.getElementById(`mpp-${side}-select`);
         const logo = document.getElementById(`mpp-${side}-logo`);
         const name = document.getElementById(`mpp-${side}-name`);
@@ -8059,7 +9421,7 @@
         }
       };
 
-      window.mppPredict = function() {
+      window.mppPredict = function () {
         const h = document.getElementById('mpp-home-select').value;
         const a = document.getElementById('mpp-away-select').value;
         if (!h || !a || h === a) { alert('Elige equipos válidos y diferentes.'); return; }
@@ -8076,11 +9438,11 @@
 
         // Confetti effect
         confetti.style.display = 'block'; confetti.innerHTML = '';
-        for(let i=0; i<50; i++) {
+        for (let i = 0; i < 50; i++) {
           const c = document.createElement('div');
-          c.style.cssText = `position:absolute; width:8px; height:8px; background:${['#0af','#f04','#ff0','#0f8'][i%4]}; top:-10px; left:${Math.random()*100}%;`;
+          c.style.cssText = `position:absolute; width:8px; height:8px; background:${['#0af', '#f04', '#ff0', '#0f8'][i % 4]}; top:-10px; left:${Math.random() * 100}%;`;
           confetti.appendChild(c);
-          c.animate([{transform:'translateY(0) rotate(0deg)', opacity:1}, {transform:`translate(${Math.random()*20-10}vw, 100vh) rotate(720deg)`, opacity:0}], {duration: 2000+Math.random()*2000, fill:'forwards'});
+          c.animate([{ transform: 'translateY(0) rotate(0deg)', opacity: 1 }, { transform: `translate(${Math.random() * 20 - 10}vw, 100vh) rotate(720deg)`, opacity: 0 }], { duration: 2000 + Math.random() * 2000, fill: 'forwards' });
         }
 
         setTimeout(() => {
@@ -8093,13 +9455,13 @@
 
           document.getElementById('mpp-prob-home-label').textContent = `GANA LOCAL: ${prob.toFixed(1)}%`;
           document.getElementById('mpp-prob-away-label').textContent = `EMPATA/VISITA: ${probAway.toFixed(1)}%`;
-          document.getElementById('mpp-pred-goals').textContent = (1.2 + Math.random()*2.5).toFixed(2);
-          
+          document.getElementById('mpp-pred-goals').textContent = (1.2 + Math.random() * 2.5).toFixed(2);
+
           const bHome = document.getElementById('mpp-bar-home');
           const bAway = document.getElementById('mpp-bar-away');
           bHome.style.width = '0%'; bAway.style.width = '100%';
           box.style.display = 'block';
-          
+
           setTimeout(() => {
             bHome.style.width = prob + '%'; bAway.style.width = probAway + '%';
             setTimeout(() => {
@@ -8135,77 +9497,7 @@
       mImgRight.onload = () => { if (mActive) mDraw(); };
       mImgLeft.onload = () => { if (mActive) mDraw(); };
     })();
-
-    /* ═══════════════════════════════════════════
-       CL LEVEL ENGINE — MUSEO DE CLUSTERS
-    ═══════════════════════════════════════════ */
-    (function () {
-      const CL_LEVEL_W = 2500;
-      const CL_SPEED = 7;
-      const CL_CW = 152, CL_CH = 310;
-      const CL_FRAME_SPEED = 8;
-      const CL_FRAMES = {
-        right: [{ sx: 0, sy: 0, sw: 141, sh: 289 }, { sx: 141, sy: 0, sw: 139, sh: 289 }, { sx: 280, sy: 0, sw: 139, sh: 289 }],
-        left: [{ sx: 0, sy: 0, sw: 142, sh: 290 }, { sx: 142, sy: 0, sw: 141, sh: 290 }, { sx: 283, sy: 0, sw: 140, sh: 290 }]
-      };
-      const cCanvas = document.getElementById('cl-canvas');
-      const cBall = document.getElementById('cl-ball');
-      const cBg = document.getElementById('cl-bg');
-      const cWorld = document.getElementById('cl-world');
-      const cViewport = document.getElementById('cl-viewport');
-      const cBar = document.getElementById('cl-bar');
-      const cProgText = document.getElementById('cl-prog');
-      const cCard1 = document.getElementById('cl-card-1');
-      const cCard2 = document.getElementById('cl-card-2');
-      const cCard3 = document.getElementById('cl-card-3');
-      const cFinal = document.getElementById('cl-final-card');
-      const cEndBtns = document.getElementById('cl-end-btns');
-      if (!cCanvas) return;
-      const cCtx = cCanvas.getContext('2d');
-      const cImgIdle = new Image(); cImgIdle.src = './assets/jugador_secciones.png';
-      const cImgRight = new Image(); cImgRight.src = './assets/sprite_derecha.png';
-      const cImgLeft = new Image(); cImgLeft.src = './assets/sprites_izquierda.png';
-      let cPX = 100, cCamX = 0, cVW = 0, cFIdx = 0, cFTick = 0, cDir = 'idle', cKeys = {}, cRaf = null, cActive = false, cBAngle = 0;
-      function cResize() { if (!cViewport) return; cVW = cViewport.clientWidth; if (cBg) cBg.style.width = CL_LEVEL_W + 'px'; if (cWorld) cWorld.style.width = CL_LEVEL_W + 'px'; }
-      function cOnKey(ev, down) { if (!cActive) return; cKeys[ev.key] = down; if (['ArrowLeft','ArrowRight',' '].includes(ev.key)) ev.preventDefault(); }
-      document.addEventListener('keydown', ev => cOnKey(ev, true));
-      document.addEventListener('keyup', ev => cOnKey(ev, false));
-      function cDraw() {
-        cCtx.clearRect(0, 0, CL_CW, CL_CH);
-        if (cDir === 'idle') { if (cImgIdle.complete) cCtx.drawImage(cImgIdle, 0, 0, cImgIdle.naturalWidth, cImgIdle.naturalHeight, (CL_CW-136)/2, CL_CH-308, 136, 308); }
-        else { const frames = cDir === 'right' ? CL_FRAMES.right : CL_FRAMES.left; const f = frames[cFIdx % frames.length]; const sheet = cDir === 'right' ? cImgRight : cImgLeft; if (sheet.complete) cCtx.drawImage(sheet, f.sx, f.sy, f.sw, f.sh, (CL_CW-f.sw)/2, CL_CH-f.sh, f.sw, f.sh); }
-      }
-      function cApply() {
-        cCamX = Math.max(0, Math.min(CL_LEVEL_W - cVW, cPX - cVW * 0.3));
-        cWorld.style.transform = `translateX(${-cCamX}px)`;
-        cBg.style.transform = `translateX(${-cCamX * 0.4}px)`;
-        cCanvas.style.left = cPX + 'px';
-        let bOff = CL_CW / 2 - 14; if (cDir === 'right') bOff += 40; else if (cDir === 'left') bOff -= 40;
-        cBall.style.left = (cPX + bOff) + 'px';
-        if (cDir !== 'idle') { cBAngle += (cDir === 'right' ? 8 : -8); cBall.style.transform = `rotate(${cBAngle}deg)`; }
-        const pct = (cPX / CL_LEVEL_W); if (cBar) cBar.style.width = (pct * 100) + '%'; if (cProgText) cProgText.innerText = Math.floor(pct * 100) + '%';
-        if (pct >= 0.15 && pct <= 0.35) { cCard1.classList.add('visible'); cCard1.style.left = (cCamX + cVW/2) + 'px'; } else { cCard1.classList.remove('visible'); }
-        if (pct >= 0.40 && pct <= 0.60) { cCard2.classList.add('visible'); cCard2.style.left = (cCamX + cVW/2) + 'px'; } else { cCard2.classList.remove('visible'); }
-        if (pct >= 0.65 && pct <= 0.85) { cCard3.classList.add('visible'); cCard3.style.left = (cCamX + cVW/2) + 'px'; } else { cCard3.classList.remove('visible'); }
-        if (pct >= 0.90) { cFinal.classList.add('visible'); cEndBtns.classList.add('visible'); cFinal.style.left = (cCamX + cVW/2) + 'px'; cEndBtns.style.left = (cCamX + cVW/2) + 'px'; }
-        else { cFinal.classList.remove('visible'); cEndBtns.classList.remove('visible'); }
-      }
-      function cLoop() {
-        if (!cActive) return;
-        const goR = cKeys['ArrowRight'] || cKeys['d'] || cKeys['D'] || cKeys['6'];
-        const goL = cKeys['ArrowLeft'] || cKeys['a'] || cKeys['A'] || cKeys['4'];
-        if (goR && !goL) { cPX = Math.min(CL_LEVEL_W - 100, cPX + CL_SPEED); cDir = 'right'; }
-        else if (goL && !goR) { cPX = Math.max(50, cPX - CL_SPEED); cDir = 'left'; }
-        else { cDir = 'idle'; cFIdx = 0; cFTick = 0; }
-        if (cDir !== 'idle') { cFTick++; if (cFTick >= CL_FRAME_SPEED) { cFTick = 0; cFIdx++; } }
-        cApply(); cDraw(); cRaf = requestAnimationFrame(cLoop);
-      }
-      function cStart() { if (cActive) return; cActive = true; cPX = 100; cCamX = 0; fIdx = 0; cFTick = 0; cDir = 'idle'; cBAngle = 0; cKeys = {}; cResize(); cApply(); cDraw(); cRaf = requestAnimationFrame(cLoop); }
-      function cStop() { cActive = false; if (cRaf) cancelAnimationFrame(cRaf); }
-      const _clPrev = showScreen;
-      showScreen = function (name) { _clPrev(name); if (name === 'clusters') cStart(); else cStop(); };
-      window.addEventListener('resize', () => { if (cActive) cResize(); });
-    })();
   </script>
 </body>
+
 </html>
